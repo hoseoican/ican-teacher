@@ -2953,6 +2953,25 @@ details.q.fb{width:min(880px,100%)}
 .nt-pop .nt-dl{margin-top:12px}
 .nt-left ul{max-height:none;overflow:visible}
 .nt-pop{max-height:calc(100dvh - 40px);overflow:auto;overscroll-behavior:contain}
+/* 소메뉴를 대메뉴 옆에 붙임(넓은 화면) */
+@media (min-width:901px){
+ .jn-nav.dock{position:fixed;z-index:30;width:232px;will-change:transform;box-shadow:0 14px 40px rgba(60,20,30,.12),0 0 0 1px var(--line)}
+ .jn-nav.dock::before{content:"";position:absolute;left:-7px;top:30px;width:14px;height:14px;border-radius:3px;background:var(--card);transform:rotate(45deg);box-shadow:-1px 1px 0 var(--line)}
+ .jn{grid-template-columns:minmax(0,1fr)}
+}
+/* 사업 소개 · 프로그램: 사업 목록 소메뉴 (넓은 화면에서만, 좁으면 위쪽 가로 단추 그대로) */
+.sd-biz{display:none}
+@media (min-width:901px){
+ .sd-biz.dock{display:block}
+ .ld.has-sd .ab-tabs,.ld.has-sd #pgBz{display:none}
+ .sd-biz a i{background:color-mix(in srgb,var(--bc) 14%,var(--card));color:color-mix(in srgb,var(--bc) 75%,#1a1214)}
+ .sd-biz a[aria-current]{background:color-mix(in srgb,var(--bc) 12%,var(--card))}
+ .sd-biz a[aria-current] i{background:var(--bc);color:#fff}
+ .sd-biz a[aria-current] b{color:color-mix(in srgb,var(--bc) 75%,#1a1214)}
+ .sd-biz a:hover{background:color-mix(in srgb,var(--bc) 8%,var(--card))}
+ .sd-biz a small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
+}
+@media (min-width:901px){.sd-biz a[aria-current] small{color:color-mix(in srgb,var(--bc) 55%,#4a3f44)}}
 
 .lg-mw{z-index:500}.toast{z-index:700}.ap-agree.bad{box-shadow:inset 0 0 0 1.5px var(--pri);border-radius:14px}
 </style>
@@ -5347,7 +5366,7 @@ function landing(force,page='home',key=''){
  const paint=()=>{
   const B=BIZ.list(); if(!BIZ.get(LD.biz)||!BIZ.get(LD.biz).on) LD.biz=BIZ.first(); if(!B.some(b=>b.key===LD.acc)) LD.acc=(B.find(b=>b.key===LD.biz)||B[0]||{}).key||'';
   w.innerHTML=`<div class="ld-scrim" id="ldScrim" aria-hidden="true"></div><nav class="ld-nav" aria-label="메뉴"><a class="ld-rlogo" href="#home" data-home aria-label="강사 지원센터 처음 화면"><img src="${BADGE}" alt="" width="52" height="29"></a><span class="ld-ind" aria-hidden="true"></span>
-    <button type="button" data-home style="--c:${RI.home[1]}" ${LD.page==='home'?'class="cur" aria-current="page"':''}>${rItem('home','홈')}</button>${MG.map(([k,t,d])=>d?`<button type="button" data-pg="${k}" style="--c:${RI[k][1]}" ${k===navCur()?'class="cur" aria-current="page"':''}>${rItem(k,t)}</button>`:`<button type="button" data-mg="${k}" style="--c:${RI[k][1]}" aria-expanded="false" aria-controls="ldMega" ${k===navCur()?'class="cur" aria-current="true"':''}>${rItem(k,t)}<svg class="rc" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('')}</nav>
+    <button type="button" data-home style="--c:${RI.home[1]}" ${LD.page==='home'?'class="cur" aria-current="page"':''}>${rItem('home','홈')}</button>${MG.map(([k,t,d])=>d?`<button type="button" data-pg="${k}" style="--c:${RI[k][1]}" ${k===navCur()?'class="cur" aria-current="page"':''}>${rItem(k,t)}</button>`:`<button type="button" data-rgo="${k}" style="--c:${RI[k][1]}" ${k===navCur()?'class="cur" aria-current="page"':''}>${rItem(k,t)}</button>`).join('')}</nav>
     <div class="ld-mega" id="ldMega" hidden role="region" aria-label="소메뉴"><div class="ld-mgi" id="ldMgi"></div></div>
    <header class="ld-top"><div class="ld-w"><a class="ld-logo" href="#home" data-home><img src="${BADGE}" alt="I CAN 해요" width="62" height="34"><b>강사 지원센터</b></a>
     <div class="ld-act">${ADMIN.on?'<button type="button" class="ld-btn ld-adm" id="ldAdm"><span class="adm-dot" aria-hidden="true"></span>관리자<span class="s"> 미리보기</span></button>':''}${AUTH.u||admIn()?`<button type="button" class="ld-bell" id="ldBell" aria-haspopup="dialog" aria-expanded="false" hidden><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><span class="nt-n" aria-hidden="true"></span></button>`:''}${AUTH.u?`<span class="ld-who"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span class="nm">${esc(AUTH.u.name)}</span> 선생님</span><button type="button" class="ld-btn p" id="ldMe" ${LD.page==='mypage'?'aria-current="page"':''}>마이페이지</button><button type="button" class="ld-btn g" id="ldOut">로그아웃</button>`:'<button type="button" class="ld-btn p" id="ldIn"><svg class="i"><use href="#i-user"/></svg>강사 로그인</button>'}<button type="button" class="ld-menu" id="ldMenu" aria-expanded="false" aria-controls="ldMnav" aria-label="메뉴 열기"><span></span><span></span><span></span></button></div></div>
@@ -5357,7 +5376,7 @@ function landing(force,page='home',key=''){
    <footer class="ld-foot"><div class="ld-w"><p><b>호서대학교 AI·SW교육센터</b></p><div class="lgs"><img src="assets/foot/hoseo.png" alt="호서대학교" height="28"><img src="assets/foot/aisw.png" alt="AI·SW교육센터" height="28"></div></div></footer>`;
   if(LD.page==='faq'&&w._fq!==1){ QNA.tab='faq'; w._fq=1; } else if(LD.page!=='faq') w._fq=0;
   if(LD.page==='classes'&&!AUTH.u&&!store.get('ican-myapp')&&w._cl!==1){ CL.field='전체 분야'; w._cl=1; }
-  w.dataset.page=LD.page; clearTimeout(heroTimer); if(LD.page==='home'){ paintProg(false); initHero(); clearTimeout(qTimer); initQuick(); } bind(); const vw=$('#ldView',w), vf=JV[LD.page]||VIEWS[LD.page]; if(vw&&vf) vf(vw);
+  w.dataset.page=LD.page; clearTimeout(heroTimer); if(LD.page==='home'){ paintProg(false); initHero(); clearTimeout(qTimer); initQuick(); } bind(); const vw=$('#ldView',w), vf=JV[LD.page]||VIEWS[LD.page]; if(vw&&vf) vf(vw); jnDock(w);
   document.title=LD.page==='about'?`사업 소개${BIZ.get(LD.ab)?' · '+BIZ.get(LD.ab).name:''} | 강사 지원센터`:LD.page==='programs'?'프로그램 | 강사 지원센터':LD.page==='faq'?'자주 묻는 질문 | 강사 지원센터':LD.page==='classes'?'수업 신청 | 강사 지원센터':LD.page==='mypage'?'마이페이지 | 강사 지원센터':JOIN_IDS.includes(LD.page)?`${(JOIN.find(j=>j[0]===LD.page)||[])[1]} | 강사 신청 | 강사 지원센터`:'강사 지원센터 · 호서대학교 AI·SW교육센터';
  };
  const paintProg=(anim)=>{
@@ -5376,7 +5395,9 @@ function landing(force,page='home',key=''){
   { const li=$('#ldIn',w); if(li) li.onclick=login; const me=$('#ldMe',w); if(me) me.onclick=()=>toPage('mypage'); const lo=$('#ldOut',w); if(lo) lo.onclick=()=>logout(); } ntInit(w);
   const mg=$('#ldMega',w), mgi=$('#ldMgi',w), nav=$('.ld-nav',w); let mgk='';
   const mgClose=(back)=>{ if(!mgk) return; const b=nav.querySelector(`[data-mg="${mgk}"]`); mgk=''; nav.querySelectorAll('[data-mg]').forEach(x=>x.setAttribute('aria-expanded','false')); mg.classList.remove('on'); setTimeout(()=>{ if(!mgk) mg.hidden=true; },180); scrim(false); place(); if(back&&b) b.focus(); };
-  nav.onclick=e=>{ const d=e.target.closest('[data-pg]'); if(d){ mgClose(); QNA.tab='faq'; toPage(d.dataset.pg); return; } const b=e.target.closest('[data-mg]'); if(!b) return; const k=b.dataset.mg; if(mgk===k) return mgClose();
+  nav.onclick=e=>{ const rg=e.target.closest('[data-rgo]'); if(rg){ mgClose(); const k=rg.dataset.rgo; /* 대메뉴는 바로 그 묶음 첫 화면으로 (소메뉴는 화면 안 왼쪽) */
+   if(k==='biz'){ location.hash='about'; return; } toPage(k==='prog'?'programs':k==='join'?'join-step':'join-submit'); return; }
+  const d=e.target.closest('[data-pg]'); if(d){ mgClose(); QNA.tab='faq'; toPage(d.dataset.pg); return; } const b=e.target.closest('[data-mg]'); if(!b) return; const k=b.dataset.mg; if(mgk===k) return mgClose();
    const first=!mgk; mgk=k; nav.querySelectorAll('[data-mg]').forEach(x=>x.setAttribute('aria-expanded',String(x===b))); mgi.innerHTML=mega(k); mg.hidden=false; scrim(true); place(); const r=b.getBoundingClientRect(); mg.style.top=Math.max(12,Math.min(r.top-14,innerHeight-mg.offsetHeight-12))+'px';
    if(first){ void mg.offsetWidth; mg.classList.add('on'); } else mgi.animate([{opacity:0,transform:'translateX(-6px)'},{opacity:1,transform:'none'}],{duration:180,easing:'cubic-bezier(.23,1,.32,1)'}); };
   const sc=$('#ldScrim',w), scrim=on=>sc.classList.toggle('on',on);
@@ -5384,9 +5405,9 @@ function landing(force,page='home',key=''){
   const tgt=()=>hovB;
   const place=(anim=true)=>{ const b=tgt(); if(!b){ ind.style.opacity='0'; ind._on=0; return; } if(!ind._on){ ind.style.transition='none'; } ind._on=1; if(!anim||ind.style.opacity!=='1'){ ind.style.transition='none'; }
    ind.style.transform=`translateY(${b.offsetTop}px)`; ind.style.height=b.offsetHeight+'px'; ind.style.opacity='1'; if(ind.style.transition==='none'){ void ind.offsetWidth; ind.style.transition=''; } };
-  nav.querySelectorAll('[data-mg],[data-pg],button[data-home]').forEach(b=>{ b.addEventListener('pointerenter',e=>{ if(e.pointerType!=='mouse') return; hovB=b; place(); }); });
+  nav.querySelectorAll('[data-mg],[data-rgo],[data-pg],button[data-home]').forEach(b=>{ b.addEventListener('pointerenter',e=>{ if(e.pointerType!=='mouse') return; hovB=b; place(); }); });
   nav.addEventListener('pointerleave',()=>{ hovB=null; place(); });
-  nav.addEventListener('focusin',e=>{ const b=e.target.closest('[data-mg],[data-pg],button[data-home]'); if(b&&b.matches(':focus-visible')){ hovB=b; place(); } });
+  nav.addEventListener('focusin',e=>{ const b=e.target.closest('[data-mg],[data-rgo],[data-pg],button[data-home]'); if(b&&b.matches(':focus-visible')){ hovB=b; place(); } });
   nav.addEventListener('focusout',()=>{ hovB=null; place(); });
   w._place=place; requestAnimationFrame(()=>place(false)); if(document.fonts) document.fonts.ready.then(()=>place(false));
   const mn=$('#ldMnav',w), mb=$('#ldMenu',w);
@@ -5486,8 +5507,7 @@ function aboutMain(key){
    <div class="ld-pg" id="abPgs">${P.slice(0,4).map(p=>`<button type="button" class="ld-pc" data-no="${p.no}" style="--fc:${PFC[p.field]||'#C8303D'}"><span class="pci">${pgPic(p)}</span><span class="pcb"><span class="pct"><i></i>${esc(p.field)}<span>${esc(pgMeta(p))}</span></span><h3>${esc(p.name)}</h3><p>${esc(p.content||'')}</p></span></button>`).join('')||`<div class="ld-empty">${buddy('','64')}<span>${esc(b.name)} 프로그램은 곧 올라와요.</span></div>`}</div></div></section>
   ${b.ap?'':'<!--신청 안 받음-->'}${!b.ap?'':`<section class="ld-sec" aria-labelledby="abJoin"><div class="ld-w"><div class="ab-join"><div><h2 id="abJoin">${esc(b.name)} 강사로 함께해요</h2><p>신청서를 내면 운영진이 확인하고 연락드려요. 처음 함께하는 선생님은 면접을 봐요.</p></div>
    <div class="ab-btns"><button type="button" class="ld-btn ab-w" data-ab="apply">강사 신청하기</button><button type="button" class="ld-btn ab-o" data-ab="login">이미 강사라면 로그인</button></div></div></div></section>`}
-  ${B.length>1?`<section class="ld-sec alt" aria-labelledby="abOt"><div class="ld-w"><div class="ld-sh"><div><span class="ld-k">다른 사업</span><h2 id="abOt">다른 사업도 둘러보세요</h2></div></div>
-   <div class="ab-ot">${B.filter(x=>x.key!==b.key).map(x=>`<a href="#about-${esc(x.key)}" style="--bc:${x.color}"><i aria-hidden="true"></i><span><b>${esc(x.name)}</b><small>${esc(x.desc||x.full||'')}</small></span><em>프로그램 ${progs(x.key).length}개</em></a>`).join('')}</div></div></section>`:''}
+
   </div>`;
 }
 /* 사업 소개 고치기 (관리자 미리보기) */
@@ -5581,6 +5601,30 @@ function joinMain(id){ const cur=JOIN.find(j=>j[0]===id)||JOIN[0], gk=jgOf(cur[0
  return `<section class="pv-sec"><div class="ld-w"><nav class="ab-bc" aria-label="현재 위치"><a href="#home">홈</a><span aria-hidden="true">›</span><a href="#${G.ids[0]}">${G.t}</a><span aria-hidden="true">›</span><span aria-current="page">${cur[1]}</span></nav>
   <div class="jn"><nav class="jn-nav" aria-label="${G.t} 메뉴"><h2>${G.t}</h2><ol>${L.map(([k,t,s],i)=>`<li><a href="#${k}" ${k===cur[0]?'aria-current="page"':''}><i>${i+1}</i><span><b>${t}</b><small>${s}</small></span></a></li>`).join('')}</ol></nav>
    <div class="jn-c pv-v" id="ldView"></div></div></div></section>`; }
+/* 소메뉴 붙이기(넓은 화면): 강사 신청 · 서류 제출(.jn-nav)과 사업 소개 · 프로그램(사업 목록)을
+   왼쪽 대메뉴 바로 옆, 지금 대메뉴 높이에 붙여 둠. 스크롤하면 살짝 따라 움직였다가(스프링) 제자리로.
+   사업 소개 · 프로그램은 넓은 화면에서 위쪽 가로 사업 단추 대신 이 소메뉴를 씀. */
+function sideBiz(w){ const pg=w.dataset.page; if(pg!=='about'&&pg!=='programs') return null; const m=$('#ldMain',w); if(!m) return null;
+ const ac=$('.ab-tl [aria-current]',w), cur=pg==='about'?(ac?ac.getAttribute('href').replace('#about-',''):BIZ.first()):PG.biz, B=BIZ.list();
+ const nv=document.createElement('nav'); nv.className='jn-nav sd-biz'; nv.setAttribute('aria-label',pg==='about'?'사업 소개 메뉴':'프로그램 메뉴');
+ nv.innerHTML=`<h2>${pg==='about'?'사업 소개':'프로그램'}</h2><ol>${B.map((b,i)=>`<li><a href="${pg==='about'?'#about-'+esc(b.key):'#programs'}" data-sbz="${esc(b.key)}" style="--bc:${b.color}" ${b.key===cur?'aria-current="page"':''}><i>${i+1}</i><span><b>${esc(b.name)}</b><small>${pg==='about'?esc(b.full||'사업 소개'):`프로그램 ${progs(b.key).length}개`}</small></span></a></li>`).join('')}</ol>`;
+ if(pg==='programs') nv.onclick=e=>{ const a=e.target.closest('[data-sbz]'); if(!a) return; e.preventDefault(); const t=$(`#pgBz [data-biz="${a.dataset.sbz}"]`,w); if(t) t.click();
+  nv.querySelectorAll('[data-sbz]').forEach(x=>x===a?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current')); };
+ m.appendChild(nv); return nv; }
+function jnDock(w){ if(w._jnOff){ w._jnOff(); w._jnOff=null; } w.querySelectorAll('.sd-biz').forEach(x=>x.remove());
+ const nv=$('.jn-nav',w)||sideBiz(w); w.classList.toggle('has-sd',!!nv&&nv.classList.contains('sd-biz')); if(!nv) return;
+ const mq=matchMedia('(min-width:901px)'), rm=matchMedia('(prefers-reduced-motion:reduce)').matches, pads=()=>[...w.querySelectorAll('#ldMain .ld-w')];
+ let off=0, vel=0, raf=0, last=w.scrollTop;
+ const place=()=>{ pads().forEach(x=>x.style.paddingLeft=''); if(!mq.matches){ nv.classList.remove('dock'); nv.style.cssText=''; return; }
+  const rail=$('.ld-nav',w), cur=rail&&$('.cur',rail); if(!rail) return; const rr=rail.getBoundingClientRect(), cr=(cur||rail).getBoundingClientRect();
+  nv.classList.add('dock'); const h=nv.offsetHeight, top=Math.max(16,Math.min(innerHeight-h-16,cr.top-14));
+  nv.style.left=Math.round(rr.right+10)+'px'; nv.style.top=Math.round(top)+'px';
+  const edge=rr.right+10+nv.offsetWidth+28; pads().forEach(x=>{ const need=edge-x.getBoundingClientRect().left; if(need>0) x.style.paddingLeft=Math.round(need)+'px'; }); };
+ const tick=()=>{ vel+=(-off)*0.09; vel*=0.74; off+=vel; if(Math.abs(off)<0.3&&Math.abs(vel)<0.3){ off=0; vel=0; raf=0; } nv.style.transform=off?`translateY(${off.toFixed(1)}px)`:''; if(raf) raf=requestAnimationFrame(tick); };
+ const onScroll=()=>{ const y=w.scrollTop, d=y-last; last=y; if(rm||!mq.matches) return; off=Math.max(-36,Math.min(36,off+d*0.35)); if(!raf) raf=requestAnimationFrame(tick); };
+ place(); w.addEventListener('scroll',onScroll,{passive:true}); addEventListener('resize',place); mq.addEventListener('change',place);
+ w._jnOff=()=>{ w.removeEventListener('scroll',onScroll); removeEventListener('resize',place); mq.removeEventListener('change',place); cancelAnimationFrame(raf); };
+}
 
 /* ───────────────── 마이페이지 (새 화면) ─────────────────
    위: 강사 명함 카드(ncCard) + 내 배정 수업 요약. 아래: 제출 조회 · 학교 신청 현황 · 내 정보 탭(옛 VIEWS.mypage 로직).
