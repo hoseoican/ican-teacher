@@ -2842,6 +2842,7 @@ details.q.fb{width:min(880px,100%)}
 .wg-ft{padding-right:28px}
 @media (max-width:700px){.wg-rs{display:none}}
 .wg-ol ul li{display:list-item}.wg-ol ul li .ul{display:inline}
+.wg-win.has-fm .wg-bd{padding:12px}.wg-fg{min-width:0}
 
 .lg-mw{z-index:500}.toast{z-index:700}.ap-agree.bad{box-shadow:inset 0 0 0 1.5px var(--pri);border-radius:14px}
 </style>
@@ -3267,16 +3268,19 @@ function wgOpen(id,from){
  /* 이 서류 작성법이 없으면 이름이 같은 다른 서류(예: 디지털새싹 인건비 지급 신청서 → 공통 인건비 지급 신청서)의 작성법을 씀 */
  const nk=v=>String(v||'').replace(/\s/g,''), WG=D.writeGuide||[], same=docsSrc().filter(x=>x.id!==id&&nk(x.name)===nk(d.name)).map(x=>x.id), gid=WG.some(g=>g.docId===id)?id:(same.find(x=>WG.some(g=>g.docId===x))||id);
  const G=WG.filter(g=>g.docId===gid).sort((a,b)=>(+a.page||0)-(+b.page||0)||(+a.order||0)-(+b.order||0));
+ const FM=(typeof FORM_MAPS!=='undefined')&&FORM_MAPS[gid];
  let w=$('#wgWin'); const fresh=!w;
  if(!w){ w=document.createElement('section'); w.id='wgWin'; w.className='wg-win'; w.setAttribute('role','dialog'); w.setAttribute('aria-modal','false'); w.setAttribute('aria-labelledby','wgT'); document.body.appendChild(w); }
  const lines=s=>String(s||'').split('\n').filter(Boolean).map(x=>`<li>${markText(x)}</li>`).join('');
  w.innerHTML=`<header class="wg-hd" id="wgHd"><span class="wg-grip" aria-hidden="true"></span><div><small>작성법</small><h2 id="wgT" tabindex="-1">${esc(d.name)}</h2></div><button type="button" class="wg-x" aria-label="작성법 창 닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-  <div class="wg-bd">${G.length?`<ol class="wg-ol">${G.map((g,i)=>`<li><div class="wg-n">${i+1}</div><div><b>${esc(g.title)}${g.page?`<span class="wg-pg">${g.page}쪽</span>`:''}</b><ul>${lines(g.body)}</ul>${g.example?`<p class="wg-ex"><span>예시</span>${esc(g.example)}</p>`:''}${g.caution?`<p class="wg-ca"><span>주의</span>${esc(g.caution)}</p>`:''}</div></li>`).join('')}</ol>`
+  <div class="wg-bd">${FM?'<div class="fguide wg-fg" id="wgFg"></div>':G.length?`<ol class="wg-ol">${G.map((g,i)=>`<li><div class="wg-n">${i+1}</div><div><b>${esc(g.title)}${g.page?`<span class="wg-pg">${g.page}쪽</span>`:''}</b><ul>${lines(g.body)}</ul>${g.example?`<p class="wg-ex"><span>예시</span>${esc(g.example)}</p>`:''}${g.caution?`<p class="wg-ca"><span>주의</span>${esc(g.caution)}</p>`:''}</div></li>`).join('')}</ol>`
    :`<div class="wg-empty">${buddy('','56')}<p>이 서류 작성법은 아직 올라오지 않았어요.<br>${esc(d.desc||'')}</p></div>`}</div>
   <footer class="wg-ft"><span>${esc(extLbl(d))} 파일</span><span>제목 띠로 옮기고, 오른쪽 아래 모서리로 크기를 바꿔요</span></footer><span class="wg-rs" aria-hidden="true"></span>`;
  const small=matchMedia('(max-width:700px)').matches;
- if(fresh&&!small){ const r=from?from.getBoundingClientRect():{left:innerWidth/2,top:120,bottom:160}, W=Math.min(420,innerWidth-24), H=Math.min(560,innerHeight-24);
+ if(fresh&&!small){ const r=from?from.getBoundingClientRect():{left:innerWidth/2,top:120,bottom:160}, W=Math.min(FM?600:420,innerWidth-24), H=Math.min(FM?680:560,innerHeight-24); if(FM){ w.style.width=W+'px'; w.style.height=H+'px'; w.style.maxHeight='none'; }
   w.style.left=Math.max(12,Math.min(r.left-W-16>12?r.left-W-16:r.left+40,innerWidth-W-12))+'px'; w.style.top=Math.max(12,Math.min(r.top-40,innerHeight-H-12))+'px'; }
+ w.classList.toggle('has-fm',!!FM); if(FM&&!fresh&&w.offsetWidth<560&&!small){ w.style.width=Math.min(600,innerWidth-w.offsetLeft-12)+'px'; w.style.height=Math.min(680,innerHeight-w.offsetTop-12)+'px'; w.style.maxHeight='none'; }
+ if(FM){ formGuide($('#wgFg',w), docById(gid)||d, FM, G); const hl=$('#fgHideL',w); if(hl&&hl.getAttribute('aria-expanded')==='true') hl.click(); } /* 예시 양식만 크게, 설명 목록은 접어 둠(필요하면 「설명 펼치기」) */
  w.hidden=false; w._from=from||null;
  if(fresh&&!matchMedia('(prefers-reduced-motion:reduce)').matches) w.animate([{opacity:0,transform:small?'translateY(24px)':'scale(.94)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.23,1,.32,1)'});
  else w.querySelector('.wg-bd').animate([{opacity:.4},{opacity:1}],{duration:160});
