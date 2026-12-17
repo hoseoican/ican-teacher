@@ -3329,8 +3329,8 @@ function render(){
  document.querySelectorAll('#nav a').forEach(a=>{ if(a.dataset.r===r) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
  moveInd();
  { if(r==='pre-submit'||r==='post-submit'){ SUB_PH=r==='post-submit'?'post':'pre'; landing(true,'join-submit'); clearTimeout(heroTimer); clearTimeout(qTimer); $('#view').innerHTML=''; param=null; return; }
-  const lp=$('#lp'), guest=!AUTH.u&&!admIn(), ab=/^about(-|$)/.test(id), al={'pre-submit':'join-submit','post-submit':'join-submit','status':'join-submit','forms':'join-submit','fees':'join-step','mypage':'join-step'}, pp=JOIN_PUB.includes(id)||(guest&&(r==='programs'||r==='faq'||r==='classes'||JOIN_IDS.includes(id)||!!al[r]));
-  if(ab||pp){ landing(true,ab?'about':(JOIN_PUB.includes(id)?id:(guest&&al[r])||r),ab?id.slice(6):''); clearTimeout(heroTimer); clearTimeout(qTimer); $('#view').innerHTML=''; param=null; return; }
+  const lp=$('#lp'), guest=!AUTH.u&&!admIn(), ab=/^about(-|$)/.test(id), al={'pre-submit':'join-submit','post-submit':'join-submit','status':'join-submit','forms':'join-submit','fees':'join-step','mypage':'join-step'}, pp=JOIN_PUB.includes(id)||r==='programs'||r==='faq'||r==='classes'||JOIN_IDS.includes(id)||(!!al[r]&&(guest||r!=='mypage'));
+  if(ab||pp){ landing(true,ab?'about':(JOIN_PUB.includes(id)?id:al[r]||r),ab?id.slice(6):''); clearTimeout(heroTimer); clearTimeout(qTimer); $('#view').innerHTML=''; param=null; return; }
   if(r==='home'){ landing(true,'home'); clearTimeout(qTimer); $('#view').innerHTML=''; param=null; return; } else if(lp){ lp.remove(); document.body.classList.remove('lp-on'); } }
  clearTimeout(heroTimer); clearTimeout(qTimer); $('#view').innerHTML = ''; if(R.auth&&!canSee()) loginGate($('#view'),R); else VIEWS[r]($('#view')); window.scrollTo({top:0});
  const label=(ROUTES.find(x=>x.id===r)||{}).label||'홈'; const bzT=BIZ.cur(); document.title = `${label} | 강사 지원센터${bzT?' · '+bzT.name:''}`;
@@ -5111,7 +5111,7 @@ function landing(force,page='home',key=''){
  const LD={page:page,ab:key,acc:'',biz:(PG.biz&&progs(PG.biz).length)?PG.biz:BIZ.first(),f:'전체'};
  const close=(to,p)=>{ w.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(1.01)'}],{duration:220,easing:'ease-in',fill:'forwards'}).onfinish=()=>{ w.remove(); document.body.classList.remove('lp-on'); if(to){ go(to,p); } else render(); }; };
  const login=()=>loginModal(()=>close('home'));
- const toPage=(to,p)=>{ if(JOIN_PUB.includes(to)||(!AUTH.u&&!admIn()&&(to==='programs'||to==='faq'||to==='classes'||JOIN_IDS.includes(to)))){ param=p??null; if(location.hash==='#'+to) w.go(to,'',true); else location.hash=to; } else close(to,p); };
+ const toPage=(to,p)=>{ if(JOIN_PUB.includes(to)||to==='programs'||to==='faq'||to==='classes'||JOIN_IDS.includes(to)||to==='pre-submit'||to==='post-submit'){ param=p??null; if(location.hash==='#'+to) w.go(to,'',true); else location.hash=to; } else close(to,p); };
  const ICO={up:'<path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',pen:'<path d="M14 4l6 6L9 21H3v-6z"/><path d="M12 6l6 6"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.2 4-7 8-7s7.2 2.8 8 7"/>'};
  const MG=[['biz','사업 소개'],['prog','프로그램'],['join','강사 신청'],['classes','수업 신청',1],['docs','서류 제출'],['faq','자주 묻는 질문',1]];
  /* 왼쪽 메뉴 줄: 아이콘 · 색 (옛 포털 메뉴 모양) */
