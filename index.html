@@ -3041,7 +3041,7 @@ const BIZ_DEMO=[
 ];
 const bcol=c=>/^#[0-9a-f]{3,8}$/i.test(String(c||''))?c:'#8A7A7C';
 const BIZ={
- raw(){ const s=!CONFIG.API_URL&&store.get('ican-biz'); return (D.biz&&D.biz.length)?D.biz:(Array.isArray(s)&&s.length?s:BIZ_DEMO); },
+ raw(){ if(CONFIG.API_URL) return D.biz||[]; /* 서버 연결 뒤에는 시트 값만(비어 있으면 빈 채로) */ const s=store.get('ican-biz'); return (D.biz&&D.biz.length)?D.biz:(Array.isArray(s)&&s.length?s:BIZ_DEMO); },
  all(){ return this.raw().map((b,i)=>({...b,key:String(b.key||'b'+(i+1)).trim(),name:String(b.name||'').trim()||'이름 없는 사업',full:String(b.full||''),desc:String(b.desc||''),color:bcol(b.color),order:+b.order||i+1,on:!(b.on===false||/^(N|FALSE|0|숨김)$/i.test(String(b.on))),cls:!(b.cls===false||/^(N|FALSE|0|아니오|안 받음)$/i.test(String(b.cls))),ap:!(b.ap===false||/^(N|FALSE|0|아니오|안 받음)$/i.test(String(b.ap)))})).sort((a,b)=>a.order-b.order); },
  list(){ return this.all().filter(b=>b.on); },
  clsList(){ return this.list().filter(b=>b.cls); },
@@ -3055,7 +3055,7 @@ const FIELD_FIX={'교과':'교과교육','정서':'학교적응정서','인문':
 const fieldFix=f=>{ f=String(f||''); if(PFIELDS.includes(f)) return f; const h=Object.keys(FIELD_FIX).find(k=>f.includes(k)); return h?FIELD_FIX[h]:'창의과학'; };
 let PROG_DEMO=null;
 function progAll(){
- if(D.catalog&&D.catalog.length) return D.catalog.map(p=>({...p,field:fieldFix(p.field),biz:p.biz||'rural'}));
+ if(CONFIG.API_URL||(D.catalog&&D.catalog.length)) return (D.catalog||[]).map(p=>({...p,field:fieldFix(p.field),biz:p.biz||'rural'}));
  if(PROG_DEMO) return PROG_DEMO;
  const r=PROGS.filter(p=>TERM1.includes(p.no)).map(p=>({...p,biz:'rural',term:'1학기'})), seen=new Set();
  const v=Object.entries(HUB_INFO).map(([k,x],i)=>{ if(x.no){ if(seen.has(x.no)) return null; seen.add(x.no); const b=PROGS.find(p=>p.no===x.no); return b&&{...b,biz:'vac',term:'겨울방학'}; }
@@ -3767,7 +3767,7 @@ function initQuick(){
  layout(); requestAnimationFrame(()=>{ const c=cards[cur]; c.classList.add('pop'); }); armQ();
 }
 /* 메인 배너 도우미 */
-const banners = () => [...(D.banners&&D.banners.length?D.banners:DEMO.banners)].sort((a,b)=>Number(a.order)-Number(b.order));
+const banners = () => [...(CONFIG.API_URL?(D.banners||[]):(D.banners&&D.banners.length?D.banners:DEMO.banners))].sort((a,b)=>Number(a.order)-Number(b.order));
 const markTitle = s => esc(s).replace(/\\n|\n/g,'<br>').replace(/\[(.+?)\]/g,'<span class="hl"><em>$1</em></span>');
 const markDesc = s => esc(s).replace(/\[(.+?)\]/g,'<b>$1</b>');
 function bannerBtn(text, link, primary){
@@ -3788,7 +3788,7 @@ function slideHTML(b,i,nd){
 let heroTimer=null;
 function initHero(){
  const hero=$('#hero'), track=$('#slides'); if(!track) return;
- const wraps=[...track.children], cards=wraps.map(w=>w.firstElementChild), segs=[...$('#segs').children]; const n=cards.length;
+ const wraps=[...track.children], cards=wraps.map(w=>w.firstElementChild), segs=[...$('#segs').children]; const n=cards.length; if(!n){ const hb=hero.closest('.ld-hb'); (hb||hero).hidden=true; return; }
  const DUR=6000; hero.style.setProperty('--dur',DUR+'ms');
  const reduce=false; /* 학교·기관 PC는 윈도우 애니메이션이 꺼진 경우가 많아, 배너 움직임은 그 설정과 상관없이 보여 줌 */
  let cur=0, paused=reduce, hover=false;
@@ -4107,6 +4107,7 @@ const callout = html => `<div class="callout"><span class="ico2"><svg class="i">
 /* ───────────────── 서류 작성법 가이드 ───────────────── */
 VIEWS['write-guide'] = el => {
  const firstWith = D.docs.find(d=>D.writeGuide.some(g=>g.docId===d.id)) || D.docs[0];
+ if(!firstWith){ el.innerHTML='<h1 class="pt">서류 작성법</h1><div class="ld-empty">'+buddy('','64')+'<span>작성법이 아직 올라오지 않았어요. 서류가 정해지면 이곳에 올라와요.</span></div>'; return; }
  let cur = (param && docById(param)) ? param : firstWith.id;
  let cat = docById(cur).category;
  el.innerHTML = `<div class="tabs" id="wt"></div><div class="card" style="border-top-left-radius:0;padding:14px 16px;margin-bottom:18px"><div class="chips" id="wc"></div></div><div id="wd"></div>`;
