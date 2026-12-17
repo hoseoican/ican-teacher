@@ -2810,6 +2810,34 @@ details.q.fb{width:min(880px,100%)}
 .jn-lg{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:22px 24px;border-radius:22px;background:var(--card);box-shadow:var(--sh)}
 .jn-lg>div{flex:1;min-width:220px}.jn-lg b{font-size:17px;font-weight:800}.jn-lg p{margin:4px 0 0;color:var(--mute);font-size:14.5px}
 .jn-lg .jn-si{--c:var(--pri)}
+/* 서류 작성법 작은 창 */
+.wg-btn{min-height:40px;padding:0 14px;font-size:14px;gap:6px;background:var(--yelt);color:light-dark(#6b4a00,#ffd977);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--yel) 55%,transparent)}
+.wg-btn .i{width:17px;height:17px}
+.wg-btn:hover{background:color-mix(in srgb,var(--yel) 30%,var(--card))}
+.wg-win{position:fixed;z-index:9000;width:min(420px,calc(100vw - 24px));max-height:min(560px,calc(100dvh - 24px));display:flex;flex-direction:column;border-radius:20px;background:var(--card);box-shadow:0 2px 6px rgba(40,18,22,.12),0 28px 60px -12px rgba(40,18,22,.38),inset 0 0 0 1px var(--line);overflow:hidden}
+.wg-win.drag{box-shadow:0 4px 10px rgba(40,18,22,.16),0 36px 70px -10px rgba(40,18,22,.45),inset 0 0 0 1px var(--line);user-select:none}
+.wg-hd{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 16px;background:linear-gradient(180deg,var(--yelt),color-mix(in srgb,var(--yelt) 40%,var(--card)));border-bottom:1px solid var(--line);cursor:grab;touch-action:none}
+.wg-win.drag .wg-hd{cursor:grabbing}
+.wg-grip{width:6px;height:22px;border-radius:3px;background:radial-gradient(circle,color-mix(in srgb,var(--ink) 35%,transparent) 1.2px,transparent 1.6px) 0 0/6px 6px}
+.wg-hd div{flex:1;min-width:0}.wg-hd small{font-size:12px;font-weight:700;color:light-dark(#7a5600,#ffd977)}
+.wg-hd h2{margin:0;font-size:17px;font-weight:900;line-height:1.3;outline:none;overflow-wrap:anywhere}
+.wg-x{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:10px;background:var(--card);cursor:pointer;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.wg-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.wg-x:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 55%,transparent)}
+.wg-bd{flex:1;overflow:auto;overscroll-behavior:contain;padding:14px 16px}
+.wg-ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.wg-ol>li{display:flex;gap:10px}
+.wg-n{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--pri);color:#fff;font:700 13px Fredoka,"Noto Sans KR",sans-serif}
+.wg-ol b{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:800}
+.wg-pg{font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--card2);color:var(--mute)}
+.wg-ol ul{margin:4px 0 0;padding-left:16px;font-size:14px;line-height:1.6;color:var(--ink)}
+.wg-ex,.wg-ca{margin:6px 0 0;padding:7px 10px;border-radius:10px;font-size:13.5px;line-height:1.5}
+.wg-ex{background:var(--infot)}.wg-ca{background:var(--warnt)}
+.wg-ex span,.wg-ca span{font-weight:800;margin-right:6px}.wg-ex span{color:var(--info)}.wg-ca span{color:var(--warn)}
+.wg-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:16px 4px;color:var(--mute);font-size:14px}
+.wg-ft{display:flex;justify-content:space-between;gap:8px;padding:8px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--mute);background:var(--card2)}
+@media (max-width:700px){.wg-win{left:8px!important;right:8px;top:auto!important;bottom:8px;width:auto;max-height:70dvh}.wg-hd{cursor:default}.wg-ft span:last-child{display:none}}
+@media (prefers-reduced-motion:reduce){.wg-win{transition:none}}
 
 .lg-mw{z-index:500}.toast{z-index:700}.ap-agree.bad{box-shadow:inset 0 0 0 1.5px var(--pri);border-radius:14px}
 </style>
@@ -3228,6 +3256,34 @@ const docCtxTxt=()=>{ const b=BIZ.get(DOCX.biz); return [b&&b.name,DOCX.kind,DOC
 const docExts=d=>{ const L=dList((d&&d.formats)||'hwp,hwpx').map(x=>x.toLowerCase().replace(/^\./,'')); return L.length?L:['hwp','hwpx']; };
 const hwpOnlyDoc=d=>docExts(d).every(x=>/^hwpx?$/.test(x));
 const extLbl=d=>hwpOnlyDoc(d)?'한글(hwp·hwpx)만':docExts(d).join(' · ');
+
+/* ───────── 서류 작성법 작은 창: 페이지를 떠나지 않고 띄움, 제목 띠를 잡고 옮길 수 있음 ───────── */
+function wgOpen(id,from){
+ const d=docById(id)||docsSrc().find(x=>x.id===id); if(!d) return;
+ const G=(D.writeGuide||[]).filter(g=>g.docId===id).sort((a,b)=>(+a.page||0)-(+b.page||0)||(+a.order||0)-(+b.order||0));
+ let w=$('#wgWin'); const fresh=!w;
+ if(!w){ w=document.createElement('section'); w.id='wgWin'; w.className='wg-win'; w.setAttribute('role','dialog'); w.setAttribute('aria-modal','false'); w.setAttribute('aria-labelledby','wgT'); document.body.appendChild(w); }
+ const lines=s=>String(s||'').split('\n').filter(Boolean).map(x=>`<li>${markText(x)}</li>`).join('');
+ w.innerHTML=`<header class="wg-hd" id="wgHd"><span class="wg-grip" aria-hidden="true"></span><div><small>작성법</small><h2 id="wgT" tabindex="-1">${esc(d.name)}</h2></div><button type="button" class="wg-x" aria-label="작성법 창 닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="wg-bd">${G.length?`<ol class="wg-ol">${G.map((g,i)=>`<li><div class="wg-n">${i+1}</div><div><b>${esc(g.title)}${g.page?`<span class="wg-pg">${g.page}쪽</span>`:''}</b><ul>${lines(g.body)}</ul>${g.example?`<p class="wg-ex"><span>예시</span>${esc(g.example)}</p>`:''}${g.caution?`<p class="wg-ca"><span>주의</span>${esc(g.caution)}</p>`:''}</div></li>`).join('')}</ol>`
+   :`<div class="wg-empty">${buddy('','56')}<p>이 서류 작성법은 아직 올라오지 않았어요.<br>${esc(d.desc||'')}</p></div>`}</div>
+  <footer class="wg-ft"><span>${esc(extLbl(d))} 파일</span><span>제목 띠를 잡고 옮길 수 있어요</span></footer>`;
+ const small=matchMedia('(max-width:700px)').matches;
+ if(fresh&&!small){ const r=from?from.getBoundingClientRect():{left:innerWidth/2,top:120,bottom:160}, W=Math.min(420,innerWidth-24), H=Math.min(560,innerHeight-24);
+  w.style.left=Math.max(12,Math.min(r.left-W-16>12?r.left-W-16:r.left+40,innerWidth-W-12))+'px'; w.style.top=Math.max(12,Math.min(r.top-40,innerHeight-H-12))+'px'; }
+ w.hidden=false; w._from=from||null;
+ if(fresh&&!matchMedia('(prefers-reduced-motion:reduce)').matches) w.animate([{opacity:0,transform:small?'translateY(24px)':'scale(.94)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.23,1,.32,1)'});
+ else w.querySelector('.wg-bd').animate([{opacity:.4},{opacity:1}],{duration:160});
+ const close=()=>{ w.animate([{opacity:1},{opacity:0,transform:small?'translateY(16px)':'scale(.97)'}],{duration:140,easing:'ease-in'}).onfinish=()=>{ w.remove(); }; if(w._from&&document.body.contains(w._from)) w._from.focus(); };
+ w._close=close; w.querySelector('.wg-x').onclick=close;
+ const hd=$('#wgHd',w); let sx=0,sy=0,ox=0,oy=0,drag=false;
+ hd.onpointerdown=e=>{ if(small||e.button>0||e.target.closest('.wg-x')) return; drag=true; hd.setPointerCapture(e.pointerId); sx=e.clientX; sy=e.clientY; ox=w.offsetLeft; oy=w.offsetTop; w.classList.add('drag'); };
+ hd.onpointermove=e=>{ if(!drag) return; w.style.left=Math.max(4,Math.min(ox+e.clientX-sx,innerWidth-w.offsetWidth-4))+'px'; w.style.top=Math.max(4,Math.min(oy+e.clientY-sy,innerHeight-60))+'px'; };
+ hd.onpointerup=hd.onpointercancel=()=>{ drag=false; w.classList.remove('drag'); };
+ $('#wgT',w).focus({preventScroll:true});
+}
+document.addEventListener('keydown',e=>{ const w=$('#wgWin'); if(e.key==='Escape'&&w&&w._close&&!document.querySelector('.lg-mw,.dlg-mw')){ w._close(); } });
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-wg]'); if(b){ e.preventDefault(); wgOpen(b.dataset.wg,b); } });
 
 /* ───────────────── 라우팅 ───────────────── */
 const ROUTES = [
@@ -4059,7 +4115,7 @@ function drawSubmit(){
    const used=post?assign.filter(x=>ses.some(s=>s.a===x.id)):[];
    const info = {name:v('name'),phone:v('phone'),school:post?uniq(used.map(x=>x.school)).join(', '):($('#f-school')?$('#f-school').value:(SUB.info.school||'')),prog:post?uniq(used.map(x=>x.prog)).join(', '):(pb.dataset.v||''),field:post?uniq(used.map(x=>x.field)).join(', '):(pb.dataset.f||''),role:v('role'),assign,sessions:ses,month:ses.length?ses[0].date.slice(0,7):ymd(new Date()).slice(0,7)};
    const nmA=x=>x.school||`학교 ${CD.assigns().findIndex(y=>y.id===x.id)+1}`;
-   const miss = [['name','이름'],['phone','연락처']].concat(post?[]:[['school','학교'],['prog','프로그램']]).filter(([k])=>!info[k]).map(x=>x[1]);
+   const miss = [['name','이름'],['phone','연락처']].concat(post?[]:[['school','학교']].concat(programsSorted().length?[['prog','프로그램']]:[])).filter(([k])=>!info[k]).map(x=>x[1]);
    if(miss.length) return $('#err').textContent = miss.length===1&&(miss[0]==='프로그램'||miss[0]==='학교') ? `${miss[0]}을(를) 골라 주세요.` : miss.join(', ') + '을(를) 입력하거나 골라 주세요.';
    if(post){
     const noName=assign.find(x=>!x.school), noProg=assign.find(x=>!x.prog), noDate=assign.find(x=>!ses.some(s=>s.a===x.id));
@@ -4089,7 +4145,7 @@ function drawSubmit(){
  }
  else if(SUB.step===3){
   const SL=subSlots(), multi=subMulti(), dropH=({key,id})=>{ const d=docById(id), k=key; return `<div class="drop" data-id="${esc(k)}">
-   <div class="dh"><strong>${esc(d.name)}</strong><span class="pill hwpo">${esc(extLbl(d))}</span>${String(d.issued||'').toUpperCase()==='Y'?`<span class="pill issued">병원·보건소 발급 서류</span>`:`<button type="button" class="btn hwp" data-form="${esc(id)}"><span class="hwpic" aria-hidden="true">한</span>한글 양식 내려받기</button>`}<label class="btn" for="in-${esc(k).replace(/@/g,'-')}">파일 고르기</label><input class="sr" type="file" id="in-${esc(k).replace(/@/g,'-')}" multiple accept="${docExts(d).map(x=>'.'+x).join(',')}"></div>
+   <div class="dh"><strong>${esc(d.name)}</strong><button type="button" class="btn wg-btn" data-wg="${esc(id)}" aria-haspopup="dialog"><svg class="i" aria-hidden="true"><use href="#i-pen"/></svg>작성법</button>${String(d.issued||'').toUpperCase()==='Y'?`<span class="pill issued">병원·보건소 발급 서류</span>`:`<button type="button" class="btn hwp" data-form="${esc(id)}"><span class="hwpic" aria-hidden="true">한</span>한글 양식 내려받기</button>`}<label class="btn" for="in-${esc(k).replace(/@/g,'-')}">파일 고르기</label><input class="sr" type="file" id="in-${esc(k).replace(/@/g,'-')}" multiple accept="${docExts(d).map(x=>'.'+x).join(',')}"></div>
    ${String(d.issued||'').toUpperCase()==='Y'?`<p class="hwptip">병원·보건소에서 받은 서류는 <b>스캔본이나 사진을 한글 문서에 넣어</b>(한글 [입력] → [그림]) 저장한 뒤 올려 주세요.</p>`:''}<p class="note" style="margin:6px 0 0">${hwpOnlyDoc(d)?'한글 파일만':esc(docExts(d).join(' · '))+' 파일을'} 올릴 수 있어요 · 끌어다 놓아도 됩니다 · 한 파일 ${CONFIG.MAX_MB}MB까지</p><ul class="files"></ul></div>`; };
   f.innerHTML = (multi?`<p class="slot-lead">학교를 ${new Set(SL.map(x=>x.a.id)).size}곳 골랐어요. <b>학교마다</b> 출석부와 수업 사진을 따로 올려 주세요.</p>`+[...new Set(SL.map(x=>x.a.id))].map(aid=>{ const L=SL.filter(x=>x.a.id===aid), a=L[0].a, n=(SUB.info.sessions||[]).filter(s=>s.a===aid).length; return `<section class="slot" style="--sc:${SCH_COLORS[a.c]||'#C8323F'}"><h3 class="slot-h"><i></i><b>${esc(a.school||'학교')}</b>${a.field?fieldTag(a.field):''}<span>${esc(a.prog||'')}</span><em>${n}회</em></h3>${L.map(dropH).join('')}</section>`; }).join(''):SL.map(dropH).join('')) +
    `<div class="err" id="err"></div><div class="navbtn"><button class="btn" id="pv">이전</button><button class="btn p" id="nx">다음</button></div>`;
@@ -5379,7 +5435,7 @@ JV['join-submit']=el=>{ const u=AUTH.u, B=BIZ.list(); if(!B.some(b=>b.key===DOCX
    <div class="jn-sb" id="jnSb">${need?`<div class="ld-empty">${buddy('','64')}<span>${need==='kind'?'어떤 강사로 참여하는지 먼저 골라 주세요.':'운영하는 프로그램을 먼저 골라 주세요.'}</span></div>`:''}</div>
    <div class="jn-tip"><b>내기 전에 확인해 주세요</b><span>${L.every(hwpOnlyDoc)?'모든 서류는 한글(hwp · hwpx) 파일로만 받아요. 종이 서류는 스캔하거나 사진을 찍어 한글 문서에 넣어 저장해요.':'서류마다 받는 파일 형식이 서류 이름 옆에 적혀 있어요.'}</span><div><button type="button" class="btn" data-jn="write-guide">서류 작성법</button><button type="button" class="btn" data-jn="submit-guide">제출 가이드</button></div></div>`;
   const inn=AUTH.u||admIn();
-  if(!need&&!inn){ $('#jnSb',el).innerHTML=`<div class="jn-lg"><span class="jn-si"><svg class="i"><use href="#i-user"/></svg></span><div><b>서류는 로그인한 뒤 낼 수 있어요</b><p>강사로 확정된 선생님은 이름과 연락처로 로그인해요. 로그인하면 이 화면에서 바로 이어서 낼 수 있어요.</p></div><button type="button" class="btn p" id="jnLg">로그인하고 서류 내기</button></div>`; $('#jnLg',el).onclick=()=>loginModal(()=>{ SUB.info={...SUB.info,name:AUTH.u.name,phone:AUTH.u.phone}; landing(true,'join-submit'); }); }
+  if(!need&&!inn){ $('#jnSb',el).innerHTML=`<div class="jn-lg"><span class="jn-si"><svg class="i"><use href="#i-user"/></svg></span><div><b>서류는 로그인한 뒤 낼 수 있어요</b><p>강사로 확정된 선생님은 이름과 연락처로 로그인해요. 로그인하면 이 화면에서 바로 이어서 낼 수 있어요.</p></div><button type="button" class="btn p" id="jnLg">로그인하고 서류 내기</button></div>`; $('#jnLg',el).onclick=()=>loginModal(()=>{ SUB.info={...SUB.info,name:AUTH.u.name,phone:AUTH.u.phone}; const lp=$('#lp'), y=lp?lp.scrollTop:0; if(lp) lp.remove(); landing(true,'join-submit'); const n=$('#lp'); if(n) n.scrollTop=y; }); }
   if(!need&&inn){ if(AUTH.u) SUB.info={...SUB.info,name:AUTH.u.name,phone:AUTH.u.phone}; const bx=$('#jnSb',el); param=null; VIEWS[SUB_PH+'-submit'](bx); }
   const ctx=el.querySelector('.jn-ctx'); ctx.onclick=e=>{ const t=e.target.closest('[data-bz],[data-kd],[data-pp],[data-ph]'); if(!t||t.disabled) return;
    if(t.dataset.bz) setDocCtx({biz:t.dataset.bz,kind:'',prog:''}); else if(t.dataset.ph) SUB_PH=t.dataset.ph, setDocCtx({prog:''}); else if(t.dataset.kd) setDocCtx({kind:t.dataset.kd}); else if(t.dataset.pp) setDocCtx({prog:t.dataset.pp}); else { if(SUB_PH===t.dataset.ph) return; SUB_PH=t.dataset.ph; }
