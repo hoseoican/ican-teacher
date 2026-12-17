@@ -3091,7 +3091,7 @@ const NAVG={sub:{label:'서류 제출',icon:'i-up',c:'#5B6CD6'},guide:{label:'�
 const AUTH={get u(){ try{ return JSON.parse(sessionStorage.getItem('ican-inst')||'null'); }catch(e){ return null; } }, set(u){ try{ u?sessionStorage.setItem('ican-inst',JSON.stringify(u)):sessionStorage.removeItem('ican-inst'); }catch(e){} }};
 const NAVOPEN={sub:true,guide:false};
 /* 관리자 미리보기: 서버 연결 전(미리보기)에서만. 실제 운영 주소에서는 꺼짐 */
-const ADMIN={get on(){ if(CONFIG.API_URL) return false; const v=store.get('ican-admin'); return v===null||v===undefined?true:!!v; }, set(v){ if(!CONFIG.API_URL) store.set('ican-admin',!!v); }};
+const ADMIN={get on(){ if(CONFIG.API_URL||!window.ICAN_PREVIEW) return false; const v=store.get('ican-admin'); return v===null||v===undefined?true:!!v; }, set(v){ if(!CONFIG.API_URL&&window.ICAN_PREVIEW) store.set('ican-admin',!!v); }};
 const canSee=()=>!!AUTH.u||ADMIN.on;
 function drawNav(){ const li=canSee(); let gi=0, html='<span class="ind" id="navInd" aria-hidden="true"></span>', done={};
  const item=(r,sub)=>`<a href="#${r.id}" data-r="${r.id}" class="${sub?'sub':''}" style="--c:${r.c};--i:${gi++}"><span class="nic"><svg class="i"><use href="#${r.icon}"/></svg>${r.auth&&!li?'<span class="lk" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>':''}</span><span class="nl">${r.label}</span>${r.auth&&!li?'<span class="sr"> (로그인 필요)</span>':''}</a>`;
@@ -3438,7 +3438,7 @@ function initCal(sched){
 
 
 /* 관리자 미리보기: 예시 데이터 화면(시트 연결 전)이거나, 이 기기에 관리자 표시가 있을 때만 켜짐 */
-const isAdmin = () => !CONFIG.API_URL;
+const isAdmin = () => !CONFIG.API_URL&&!!window.ICAN_PREVIEW;
 function previewFill(step){
  const pre=SUB.phase==='pre';
  if(step>=2 && !SUB.info.name){
@@ -4679,7 +4679,7 @@ function loginGate(el,R){ el.innerHTML=`<div class="lg-gate"><section class="car
 async function logout(){ if(!(await askSure('로그아웃할까요?','다시 들어오려면 사업 · 이름 · 연락처를 넣어야 해요.','로그아웃',false))) return; AUTH.set(null); try{ sessionStorage.removeItem('ican-guest'); sessionStorage.removeItem('ican-adm-in'); }catch(e){} ADM_IN=false; drawNav(); authBox(); siteApply(); toast('로그아웃했어요'); if(location.hash==='#home') render(); else location.hash='home'; }
 function authBox(){ let box=$('#authBox'); if(!box){ const m=$('#mode'); box=document.createElement('div'); box.id='authBox'; box.className='auth'; (m?m.parentNode:$('.top')).insertBefore(box,m||null); }
  const u=AUTH.u;
- let ab=$('#adminBadge'); if(CONFIG.API_URL){ ab&&ab.remove(); } else if(!ab){ ab=document.createElement('button'); ab.type='button'; ab.id='adminBadge'; ab.className='adm-b'; box.parentNode.insertBefore(ab,box); ab.onclick=()=>{ ADMIN.set(!ADMIN.on); drawNav(); authBox(); toast(ADMIN.on?'관리자 미리보기를 켰어요. 로그인 없이 모든 메뉴를 볼 수 있어요':'관리자 미리보기를 껐어요. 강사 화면과 똑같이 보여요'); render(); }; }
+ let ab=$('#adminBadge'); if(CONFIG.API_URL||!window.ICAN_PREVIEW){ ab&&ab.remove(); } else if(!ab){ ab=document.createElement('button'); ab.type='button'; ab.id='adminBadge'; ab.className='adm-b'; box.parentNode.insertBefore(ab,box); ab.onclick=()=>{ ADMIN.set(!ADMIN.on); drawNav(); authBox(); toast(ADMIN.on?'관리자 미리보기를 켰어요. 로그인 없이 모든 메뉴를 볼 수 있어요':'관리자 미리보기를 껐어요. 강사 화면과 똑같이 보여요'); render(); }; }
  if(ab){ab.innerHTML=`<span class="adm-dot"></span>관리자 미리보기 ${ADMIN.on?'켜짐':'꺼짐'}`; ab.classList.toggle('on',ADMIN.on); ab.title=ADMIN.on?'누르면 강사가 보는 화면(로그인 필요)으로 바뀌어요':'누르면 로그인 없이 모든 메뉴를 봐요'; }
  box.innerHTML=u?`<button type="button" class="au-b" id="auBtn" aria-haspopup="menu" aria-expanded="false"><span class="au-av">${esc(u.name.slice(0,1))}</span><span class="au-t"><b>${esc(u.name)}</b> 선생님${BIZ.get(u.biz)?`<span class="au-bz" style="--bc:${BIZ.get(u.biz).color}">${esc(BIZ.get(u.biz).name)}</span>`:''}</span><svg viewBox="0 0 24 24" class="chev"><path d="M6 9l6 6 6-6"/></svg></button><div class="au-m" id="auMenu" role="menu" hidden><a href="#mypage" data-go="mypage" role="menuitem">마이페이지</a><button type="button" id="auOut" role="menuitem">로그아웃</button></div>`:`<button type="button" class="btn p au-in" id="auIn"><svg class="i"><use href="#i-user"/></svg>강사 로그인</button>`;
  if(u){ const b=$('#auBtn'), m=$('#auMenu'); b.onclick=e=>{ e.stopPropagation(); m.hidden=!m.hidden; b.setAttribute('aria-expanded',String(!m.hidden)); if(!m.hidden) m.animate([{opacity:0,transform:'translateY(-6px) scale(.97)'},{opacity:1,transform:'none'}],{...spring(320,24)}); }; document.addEventListener('click',()=>{ m.hidden=true; b.setAttribute('aria-expanded','false'); }); m.onclick=e=>e.stopPropagation(); m.querySelector('a').onclick=()=>{ m.hidden=true; };
