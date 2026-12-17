@@ -2807,6 +2807,9 @@ details.q.fb{width:min(880px,100%)}
 /* 로그인 창 사업 카드: 꾸밈으로 천천히 돌기만 */
 .lgx-auto .lgx-c{cursor:default;transition-duration:1.1s!important;transition-timing-function:cubic-bezier(.45,0,.2,1)!important}
 .lgx-sel{font-size:15px;color:var(--mute)}
+.jn-lg{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:22px 24px;border-radius:22px;background:var(--card);box-shadow:var(--sh)}
+.jn-lg>div{flex:1;min-width:220px}.jn-lg b{font-size:17px;font-weight:800}.jn-lg p{margin:4px 0 0;color:var(--mute);font-size:14.5px}
+.jn-lg .jn-si{--c:var(--pri)}
 
 .lg-mw{z-index:500}.toast{z-index:700}.ap-agree.bad{box-shadow:inset 0 0 0 1.5px var(--pri);border-radius:14px}
 </style>
@@ -4069,9 +4072,6 @@ function drawSubmit(){
    if(info.phone.replace(/\D/g,'').length<10) return $('#err').textContent = '연락처를 숫자 10~11자리로 입력해 주세요. 예: 010-1234-5678';
    if(!$('#ag1').checked){ $('#ag1').focus(); $('.consent').classList.remove('shake'); void $('.consent').offsetWidth; $('.consent').classList.add('shake'); return $('#err').textContent='개인정보 수집·이용에 동의해야 다음으로 넘어갈 수 있어요.'; }
    info.agree=true; info.agreedAt=new Date().toISOString();
-   if(CONFIG.API_URL){ const nx=$('#nx'); nx.disabled=true; nx.textContent='확인 중…';
-    try{ const j=await apiGet({action:'verify',name:info.name,phone:info.phone,biz:DOCX.biz}); if(!j.registered){ nx.disabled=false; nx.textContent='다음'; return $('#err').textContent='등록된 강사 정보와 맞지 않아요. 이름과 연락처를 다시 확인하거나 담당자에게 문의해 주세요.'; } }
-    catch(e){ nx.disabled=false; nx.textContent='다음'; return $('#err').textContent='확인하지 못했어요. 인터넷 연결을 확인한 뒤 다시 눌러 주세요.'; } }
    SUB.info=info; const keep={...info}; delete keep.sessions; delete keep.month; delete keep.agree; store.set('ican-info',keep);
    /* 프로그램에 따라 서류가 달라지는 사업(디지털새싹): 고른 프로그램으로 서류 다시 거르기 */
    if(DOCX.biz&&docOpts(DOCX.biz).progs.length){ const P=docOpts(DOCX.biz).progs, pick=String(info.prog||'').split(',').map(x=>x.trim()).find(x=>P.includes(x))||String(info.prog||'').split(',')[0].trim(); setDocCtx({prog:pick}); SUB.ctx=JSON.stringify(DOCX); document.querySelectorAll('.jn-ph [data-ph]').forEach(b=>{ const s=b.querySelector('small'); if(s) s.textContent=docsFor(DOCX).filter(d=>phaseOf(d)===b.dataset.ph).length+'종'; }); }
@@ -5372,13 +5372,15 @@ JV['join-submit']=el=>{ const u=AUTH.u, B=BIZ.list(); if(!B.some(b=>b.key===DOCX
   setDocCtx({}); store.set('ican-lastbiz',DOCX.biz);
   const need=(o.kinds.length&&!DOCX.kind)?'kind':'', L=docsFor(DOCX), cnt=p=>L.filter(d=>phaseOf(d)===p).length;
   if(!cnt(SUB_PH)&&cnt(SUB_PH==='pre'?'post':'pre')) SUB_PH=SUB_PH==='pre'?'post':'pre';
-  el.innerHTML=`<h1 class="pt">서류 제출</h1><p class="lead">사업을 고르고 이름 · 연락처를 넣으면 바로 서류를 낼 수 있어요. 로그인하지 않아도 돼요.</p>
+  el.innerHTML=`<h1 class="pt">서류 제출</h1><p class="lead">로그인한 뒤 사업을 고르고 강의 전 · 후 서류를 이 화면에서 바로 내요.</p>
    <div class="jn-ctx"><div class="fld"><span class="jn-ql" id="jnBzL">어느 사업 서류를 낼까요?</span><div class="jn-bz" role="group" aria-labelledby="jnBzL">${B.map(x=>`<button type="button" data-bz="${esc(x.key)}" style="--bc:${x.color}" aria-pressed="${x.key===DOCX.biz}">${esc(x.name)}</button>`).join('')}</div></div>
     ${o.kinds.length?`<div class="fld"><span class="jn-ql" id="jnKdL">어떤 강사로 참여하나요?</span><div class="jn-seg" role="group" aria-labelledby="jnKdL">${o.kinds.map(k=>`<button type="button" data-kd="${esc(k)}" aria-pressed="${k===DOCX.kind}">${esc(k)}</button>`).join('')}</div></div>`:''}
     <div class="fld"><span class="jn-ql" id="jnPhL">어떤 서류를 낼까요?</span><div class="jn-ph" role="tablist" aria-labelledby="jnPhL">${[['pre','강의 전 서류','#5B6CD6'],['post','강의 후 서류','#D94452']].map(([k,t,c])=>`<button type="button" role="tab" data-ph="${k}" style="--c:${c}" aria-selected="${SUB_PH===k}" ${need?'disabled':''}><b>${t}</b><small>${need?'위에서 먼저 골라 주세요':`${cnt(k)}종`}</small></button>`).join('')}</div></div></div>
    <div class="jn-sb" id="jnSb">${need?`<div class="ld-empty">${buddy('','64')}<span>${need==='kind'?'어떤 강사로 참여하는지 먼저 골라 주세요.':'운영하는 프로그램을 먼저 골라 주세요.'}</span></div>`:''}</div>
    <div class="jn-tip"><b>내기 전에 확인해 주세요</b><span>${L.every(hwpOnlyDoc)?'모든 서류는 한글(hwp · hwpx) 파일로만 받아요. 종이 서류는 스캔하거나 사진을 찍어 한글 문서에 넣어 저장해요.':'서류마다 받는 파일 형식이 서류 이름 옆에 적혀 있어요.'}</span><div><button type="button" class="btn" data-jn="write-guide">서류 작성법</button><button type="button" class="btn" data-jn="submit-guide">제출 가이드</button></div></div>`;
-  if(!need){ const bx=$('#jnSb',el); param=null; VIEWS[SUB_PH+'-submit'](bx); }
+  const inn=AUTH.u||admIn();
+  if(!need&&!inn){ $('#jnSb',el).innerHTML=`<div class="jn-lg"><span class="jn-si"><svg class="i"><use href="#i-user"/></svg></span><div><b>서류는 로그인한 뒤 낼 수 있어요</b><p>강사로 확정된 선생님은 이름과 연락처로 로그인해요. 로그인하면 이 화면에서 바로 이어서 낼 수 있어요.</p></div><button type="button" class="btn p" id="jnLg">로그인하고 서류 내기</button></div>`; $('#jnLg',el).onclick=()=>loginModal(()=>{ SUB.info={...SUB.info,name:AUTH.u.name,phone:AUTH.u.phone}; landing(true,'join-submit'); }); }
+  if(!need&&inn){ if(AUTH.u) SUB.info={...SUB.info,name:AUTH.u.name,phone:AUTH.u.phone}; const bx=$('#jnSb',el); param=null; VIEWS[SUB_PH+'-submit'](bx); }
   const ctx=el.querySelector('.jn-ctx'); ctx.onclick=e=>{ const t=e.target.closest('[data-bz],[data-kd],[data-pp],[data-ph]'); if(!t||t.disabled) return;
    if(t.dataset.bz) setDocCtx({biz:t.dataset.bz,kind:'',prog:''}); else if(t.dataset.ph) SUB_PH=t.dataset.ph, setDocCtx({prog:''}); else if(t.dataset.kd) setDocCtx({kind:t.dataset.kd}); else if(t.dataset.pp) setDocCtx({prog:t.dataset.pp}); else { if(SUB_PH===t.dataset.ph) return; SUB_PH=t.dataset.ph; }
    const sc=el.closest('.ld'), y=sc?sc.scrollTop:0; draw(); if(sc) sc.scrollTop=y; const sel=t.dataset.bz?`[data-bz="${CSS.escape(t.dataset.bz)}"]`:t.dataset.kd?`[data-kd="${CSS.escape(t.dataset.kd)}"]`:t.dataset.pp?`[data-pp="${CSS.escape(t.dataset.pp)}"]`:`[data-ph="${t.dataset.ph}"]`; const f=el.querySelector(sel); if(f) f.focus({preventScroll:true});
