@@ -3087,12 +3087,12 @@ const cats = () => [...new Set(D.docs.map(d=>d.category))];
 /* 글자 강조: [대괄호]는 굵게+노란 밑줄, {중괄호}는 굵은 파란 글씨 */
 /* 분야 순서와 색 (사업단 지정 색) */
 const FIELDS = [
- {name:'창의과학',bg:'#F4CCCC'},{name:'문화예술',bg:'#D9EAD3'},{name:'체육',bg:'#C9DAF8'},{name:'교과',bg:'#FCE5CD'},
+ {name:'창의과학',bg:'#F4CCCC'},{name:'문화예술',bg:'#D9EAD3'},{name:'체육',bg:'#C9DAF8'},{name:'교과교육',bg:'#FCE5CD'},
  {name:'인문사회',bg:'#4A86E8',light:true},{name:'기후환경',bg:'#D5A6BD'},{name:'학교적응정서',bg:'#A2C4C9'}
 ];
 const fieldOf = n => FIELDS.find(f=>f.name===n) || {name:n,bg:'#E9E4E5'};
 const fieldTag = n => { const f=fieldOf(n); return `<span class="ftag${f.light?' lt':''}" style="--fb:${f.bg}">${esc(f.name)}</span>`; };
-const programsSorted = () => { const ps=(D.programs&&D.programs.length?D.programs:DEMO.programs).filter(p=>String(p.use||'Y').toUpperCase()!=='N'); const order=n=>{const i=FIELDS.findIndex(f=>f.name===n); return i<0?99:i;}; return ps.map((p,i)=>({...p,i})).sort((a,b)=>order(a.field)-order(b.field)||a.i-b.i); };
+const programsSorted = () => { const b=(typeof DOCX!=='undefined'&&DOCX.biz)||'', bn=(BIZ.get(b)||{}).name||'기타', ex=b?docOpts(b).progs:[]; let ps=b?progs(b).map(p=>({name:p.name,field:p.field})):[]; ex.forEach(n=>{ if(!ps.some(p=>p.name===n)) ps.push({name:n,field:bn}); }); if(ex.length) ps.push({name:'그 밖의 프로그램',field:bn}); if(!ps.length&&!b) ps=(D.programs&&D.programs.length?D.programs:DEMO.programs).filter(p=>String(p.use||'Y').toUpperCase()!=='N'); const order=n=>{const i=FIELDS.findIndex(f=>f.name===n); return i<0?99:i;}; return ps.map((p,i)=>({...p,i})).sort((a,b)=>order(a.field)-order(b.field)||a.i-b.i); };
 const NOTICE_SHOW = 4; /* 홈 공지 카드에 처음 보여 줄 개수 */
 const markText = s => esc(s).replace(/\[(.+?)\]/g,'<b class="ul">$1</b>').replace(/\{(.+?)\}/g,'<b class="bl">$1</b>');
 const plainText = s => String(s??'').replace(/[\[\]{}]/g,'');
@@ -4004,7 +4004,7 @@ function drawSubmit(){
       <div class="pp-pop sp-pop" id="spPop" hidden><div class="sp-qw"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input class="sp-q" id="spQ" type="search" placeholder="학교 이름 검색…" aria-label="학교 검색" autocomplete="off"></div><div id="spList" role="listbox" aria-labelledby="f-school-l" tabindex="-1"></div></div></div></div>`;
   const PPK=`   <div class="fld"><span class="lbl" id="f-prog-l">${SUB.phase==="pre"?"지원 프로그램":"프로그램"}</span>
     <div class="pp" id="pp"><button type="button" class="pp-btn" id="f-prog" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="f-prog-l f-prog" data-v="${esc(I.prog||'')}" data-f="${esc(I.field||'')}">${I.prog?`${fieldTag(I.field||(programsSorted().find(p=>p.name===I.prog)||{}).field||'')}<span class="pp-name">${esc(I.prog)}</span>`:'<span class="pp-ph">프로그램을 골라 주세요</span>'}<svg class="i chev2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
-     <div class="pp-pop" id="pp-pop" role="listbox" aria-labelledby="f-prog-l" tabindex="-1" hidden>${FIELDS.map(f=>{const items=programsSorted().filter(p=>p.field===f.name); if(!items.length) return ''; return `<div class="pp-grp" role="group" aria-label="${esc(f.name)}"><div class="pp-gh">${fieldTag(f.name)}<small>${items.length}개</small></div>${items.map(p=>`<div class="pp-opt" role="option" id="pp-${esc(p.i)}" data-v="${esc(p.name)}" data-f="${esc(p.field)}" aria-selected="${p.name===I.prog}" style="--fb:${fieldOf(p.field).bg}"><i class="pp-dot"></i><span>${esc(p.name)}</span><svg class="i pp-ck" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></div>`).join('')}</div>`}).join('')}</div></div></div>`;
+     <div class="pp-pop" id="pp-pop" role="listbox" aria-labelledby="f-prog-l" tabindex="-1" hidden>${programsSorted().length?'':'<p class="pp-note">이 사업 프로그램이 아직 없어요</p>'}${[...new Set([...PFIELDS,...programsSorted().map(p=>p.field)])].map(n=>({name:n})).map(f=>{const items=programsSorted().filter(p=>p.field===f.name); if(!items.length) return ''; return `<div class="pp-grp" role="group" aria-label="${esc(f.name)}"><div class="pp-gh">${fieldTag(f.name)}<small>${items.length}개</small></div>${items.map(p=>`<div class="pp-opt" role="option" id="pp-${esc(p.i)}" data-v="${esc(p.name)}" data-f="${esc(p.field)}" aria-selected="${p.name===I.prog}" style="--fb:${fieldOf(p.field).bg}"><i class="pp-dot"></i><span>${esc(p.name)}</span><svg class="i pp-ck" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></div>`).join('')}</div>`}).join('')}</div></div></div>`;
   f.innerHTML = `<div class="row2">
    <div class="fld"><label for="f-name">이름</label><input id="f-name" name="name" value="${esc(I.name)}" autocomplete="name"></div>
    <div class="fld"><label for="f-phone">연락처</label><input id="f-phone" name="tel" type="tel" value="${esc(I.phone)}" inputmode="tel" autocomplete="tel" placeholder="010-1234-5678…"></div>
@@ -4072,7 +4072,10 @@ function drawSubmit(){
    if(CONFIG.API_URL){ const nx=$('#nx'); nx.disabled=true; nx.textContent='확인 중…';
     try{ const j=await apiGet({action:'verify',name:info.name,phone:info.phone,biz:DOCX.biz}); if(!j.registered){ nx.disabled=false; nx.textContent='다음'; return $('#err').textContent='등록된 강사 정보와 맞지 않아요. 이름과 연락처를 다시 확인하거나 담당자에게 문의해 주세요.'; } }
     catch(e){ nx.disabled=false; nx.textContent='다음'; return $('#err').textContent='확인하지 못했어요. 인터넷 연결을 확인한 뒤 다시 눌러 주세요.'; } }
-   SUB.info=info; const keep={...info}; delete keep.sessions; delete keep.month; delete keep.agree; store.set('ican-info',keep); SUB.step = 3; drawSubmit();
+   SUB.info=info; const keep={...info}; delete keep.sessions; delete keep.month; delete keep.agree; store.set('ican-info',keep);
+   /* 프로그램에 따라 서류가 달라지는 사업(디지털새싹): 고른 프로그램으로 서류 다시 거르기 */
+   if(DOCX.biz&&docOpts(DOCX.biz).progs.length){ const P=docOpts(DOCX.biz).progs, pick=String(info.prog||'').split(',').map(x=>x.trim()).find(x=>P.includes(x))||String(info.prog||'').split(',')[0].trim(); setDocCtx({prog:pick}); SUB.ctx=JSON.stringify(DOCX); document.querySelectorAll('.jn-ph [data-ph]').forEach(b=>{ const s=b.querySelector('small'); if(s) s.textContent=docsFor(DOCX).filter(d=>phaseOf(d)===b.dataset.ph).length+'종'; }); }
+   SUB.step = 3; drawSubmit();
   };
  }
  else if(SUB.step===2){
@@ -5367,18 +5370,17 @@ let SUB_PH='pre';
 JV['join-submit']=el=>{ const u=AUTH.u, B=BIZ.list(); if(!B.some(b=>b.key===DOCX.biz)) DOCX.biz=(u&&B.some(b=>b.key===u.biz)&&u.biz)||(B[0]||{}).key||'';
  const draw=(keep)=>{ const o=docOpts(DOCX.biz); if(!o.kinds.includes(DOCX.kind)) DOCX.kind=''; if(o.progs.length&&DOCX.prog&&!o.progs.includes(DOCX.prog)&&DOCX.prog!=='그 밖의 프로그램') DOCX.prog='';
   setDocCtx({}); store.set('ican-lastbiz',DOCX.biz);
-  const need=(o.kinds.length&&!DOCX.kind)?'kind':(o.progs.length&&!DOCX.prog)?'prog':'', L=docsFor(DOCX), cnt=p=>L.filter(d=>phaseOf(d)===p).length;
+  const need=(o.kinds.length&&!DOCX.kind)?'kind':'', L=docsFor(DOCX), cnt=p=>L.filter(d=>phaseOf(d)===p).length;
   if(!cnt(SUB_PH)&&cnt(SUB_PH==='pre'?'post':'pre')) SUB_PH=SUB_PH==='pre'?'post':'pre';
   el.innerHTML=`<h1 class="pt">서류 제출</h1><p class="lead">사업을 고르고 이름 · 연락처를 넣으면 바로 서류를 낼 수 있어요. 로그인하지 않아도 돼요.</p>
    <div class="jn-ctx"><div class="fld"><span class="jn-ql" id="jnBzL">어느 사업 서류를 낼까요?</span><div class="jn-bz" role="group" aria-labelledby="jnBzL">${B.map(x=>`<button type="button" data-bz="${esc(x.key)}" style="--bc:${x.color}" aria-pressed="${x.key===DOCX.biz}">${esc(x.name)}</button>`).join('')}</div></div>
     ${o.kinds.length?`<div class="fld"><span class="jn-ql" id="jnKdL">어떤 강사로 참여하나요?</span><div class="jn-seg" role="group" aria-labelledby="jnKdL">${o.kinds.map(k=>`<button type="button" data-kd="${esc(k)}" aria-pressed="${k===DOCX.kind}">${esc(k)}</button>`).join('')}</div></div>`:''}
-    ${o.progs.length?`<div class="fld"><span class="jn-ql" id="jnPgL">어떤 프로그램을 운영하나요?</span><div class="jn-seg wrap" role="group" aria-labelledby="jnPgL">${[...o.progs,'그 밖의 프로그램'].map(k=>`<button type="button" data-pp="${esc(k)}" aria-pressed="${k===DOCX.prog}">${esc(k)}</button>`).join('')}</div></div>`:''}
     <div class="fld"><span class="jn-ql" id="jnPhL">어떤 서류를 낼까요?</span><div class="jn-ph" role="tablist" aria-labelledby="jnPhL">${[['pre','강의 전 서류','#5B6CD6'],['post','강의 후 서류','#D94452']].map(([k,t,c])=>`<button type="button" role="tab" data-ph="${k}" style="--c:${c}" aria-selected="${SUB_PH===k}" ${need?'disabled':''}><b>${t}</b><small>${need?'위에서 먼저 골라 주세요':`${cnt(k)}종`}</small></button>`).join('')}</div></div></div>
    <div class="jn-sb" id="jnSb">${need?`<div class="ld-empty">${buddy('','64')}<span>${need==='kind'?'어떤 강사로 참여하는지 먼저 골라 주세요.':'운영하는 프로그램을 먼저 골라 주세요.'}</span></div>`:''}</div>
    <div class="jn-tip"><b>내기 전에 확인해 주세요</b><span>${L.every(hwpOnlyDoc)?'모든 서류는 한글(hwp · hwpx) 파일로만 받아요. 종이 서류는 스캔하거나 사진을 찍어 한글 문서에 넣어 저장해요.':'서류마다 받는 파일 형식이 서류 이름 옆에 적혀 있어요.'}</span><div><button type="button" class="btn" data-jn="write-guide">서류 작성법</button><button type="button" class="btn" data-jn="submit-guide">제출 가이드</button></div></div>`;
   if(!need){ const bx=$('#jnSb',el); param=null; VIEWS[SUB_PH+'-submit'](bx); }
   const ctx=el.querySelector('.jn-ctx'); ctx.onclick=e=>{ const t=e.target.closest('[data-bz],[data-kd],[data-pp],[data-ph]'); if(!t||t.disabled) return;
-   if(t.dataset.bz) setDocCtx({biz:t.dataset.bz,kind:'',prog:''}); else if(t.dataset.kd) setDocCtx({kind:t.dataset.kd}); else if(t.dataset.pp) setDocCtx({prog:t.dataset.pp}); else { if(SUB_PH===t.dataset.ph) return; SUB_PH=t.dataset.ph; }
+   if(t.dataset.bz) setDocCtx({biz:t.dataset.bz,kind:'',prog:''}); else if(t.dataset.ph) SUB_PH=t.dataset.ph, setDocCtx({prog:''}); else if(t.dataset.kd) setDocCtx({kind:t.dataset.kd}); else if(t.dataset.pp) setDocCtx({prog:t.dataset.pp}); else { if(SUB_PH===t.dataset.ph) return; SUB_PH=t.dataset.ph; }
    const sc=el.closest('.ld'), y=sc?sc.scrollTop:0; draw(); if(sc) sc.scrollTop=y; const sel=t.dataset.bz?`[data-bz="${CSS.escape(t.dataset.bz)}"]`:t.dataset.kd?`[data-kd="${CSS.escape(t.dataset.kd)}"]`:t.dataset.pp?`[data-pp="${CSS.escape(t.dataset.pp)}"]`:`[data-ph="${t.dataset.ph}"]`; const f=el.querySelector(sel); if(f) f.focus({preventScroll:true});
    const sb=$('#jnSb',el); if(sb) sb.animate([{opacity:.3,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.23,1,.32,1)'}); };
  };
