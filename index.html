@@ -4839,7 +4839,7 @@ VIEWS.classes = async el => { const u=AUTH.u||(ADMIN.on?{name:MP_DEMO.name,phone
  bz.style.setProperty('--spr',sp.easing); bz.style.setProperty('--sd',sp.duration+'ms');
  bz.querySelectorAll('[data-biz]').forEach(b=>{ b.querySelector('b').textContent=LA.filter(c=>bizOf(c)===b.dataset.biz).length; });
  const ind=(anim)=>{ const b=bz.querySelector('[aria-pressed=true]'); if(!b) return; if(!anim) bzi.style.transition='none'; bzi.style.transform=`translateX(${b.offsetLeft}px)`; bzi.style.width=b.offsetWidth+'px'; bzi.style.setProperty('--bc',b.style.getPropertyValue('--bc')); if(!anim){ void bzi.offsetWidth; bzi.style.transition=''; } };
- const lead=()=>{ const b=BIZ.get(CL.biz)||{name:''}; $('#clLead',el).innerHTML=L.length?`<b>${esc(b.name)}</b> 사업에서 학교가 신청한 수업이에요. 학교·프로그램별로 일정과 요청사항을 보고 <span class="hl">전체 회차에 참여할 수 있는 수업</span>에 강사로 지원해 주세요.`:`<b>${esc(b.name)}</b> 사업은 지금 모집 중인 수업이 없어요. 수업이 열리면 이곳에 올라와요.`; };
+ const lead=()=>{ const b=BIZ.get(CL.biz)||{name:''}; $('#clLead',el).innerHTML=(CONFIG.API_URL?'':'<span class="pill yel" title="서버를 연결하면 시트 「수업 목록」에서 모집 Y인 수업만 나와요">미리보기 예시 수업</span> ')+(L.length?`<b>${esc(b.name)}</b> 사업에서 학교가 신청한 수업이에요. 학교·프로그램별로 일정과 요청사항을 보고 <span class="hl">전체 회차에 참여할 수 있는 수업</span>에 강사로 지원해 주세요.`:`<b>${esc(b.name)}</b> 사업은 지금 모집 중인 수업이 없어요. 수업이 열리면 이곳에 올라와요.`); };
  const areasOf=()=>['전체',...[...new Set(L.map(c=>c.area).filter(Boolean))].sort((a,b)=>L.filter(c=>c.area===b).length-L.filter(c=>c.area===a).length)];
  const paintAreas=()=>{ if(!areasOf().includes(CL.area)) CL.area='전체'; $('#clA',el).innerHTML=areasOf().map(a=>`<button type="button" data-a="${a}" aria-pressed="${CL.area===a}">${a}</button>`).join(''); };
  lead(); paintAreas(); requestAnimationFrame(()=>ind(false));
