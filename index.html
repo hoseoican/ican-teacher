@@ -2769,6 +2769,27 @@ details.q.fb{width:min(880px,100%)}
 .nc-pg{font-size:16px}
 .ap-done2>.note{font-size:15px}
 @media (max-width:560px){.nc-card{padding:18px 18px 0}.nc-foot{margin:auto -18px 0;padding:12px 18px}.nc-ph{width:78px;height:98px}.nc-nm{font-size:28px}.nc-dl{font-size:14px}}
+/* 서류 제출: 사업 · 강사 구분 · 프로그램 고르기 */
+.jn-ctx{display:grid;gap:14px;margin:0 0 18px;padding:18px 20px;border-radius:20px;background:var(--card);box-shadow:var(--sh)}
+.jn-ctx .fld{margin:0;gap:8px}
+.jn-ql{font-weight:800;font-size:15px}
+.jn-bz{display:flex;flex-wrap:wrap;gap:8px}
+.jn-bz button{min-height:46px;padding:0 18px;border:0;border-radius:14px;font-weight:800;font-size:15.5px;cursor:pointer;background:color-mix(in srgb,var(--bc) 10%,var(--card));color:color-mix(in srgb,var(--bc) 70%,var(--ink));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bc) 25%,transparent);transition:background .2s,color .2s,transform .14s cubic-bezier(.23,1,.32,1)}
+.jn-bz button:hover{background:color-mix(in srgb,var(--bc) 18%,var(--card))}
+.jn-bz button[aria-pressed=true]{background:var(--bc);color:#fff;box-shadow:0 6px 14px color-mix(in srgb,var(--bc) 30%,transparent)}
+.jn-bz button:active,.jn-seg button:active{transform:scale(.97)}
+.jn-seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:14px;background:var(--card2);box-shadow:inset 0 0 0 1px var(--line);width:fit-content}
+.jn-seg button{min-height:40px;padding:0 16px;border:0;border-radius:10px;background:none;font-weight:700;font-size:15px;color:var(--mute);cursor:pointer;transition:background .2s,color .2s}
+.jn-seg button:hover{color:var(--ink)}
+.jn-seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06),0 4px 10px rgba(90,30,35,.08),inset 0 0 0 1.5px var(--pri)}
+.jn-bz button:focus-visible,.jn-seg button:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 55%,transparent);outline-offset:2px}
+.jn-dl{margin:4px 0 6px;padding-left:20px;display:grid;gap:4px;font-size:14.5px;line-height:1.5}
+.jn-dl li::marker{color:var(--mute);font-weight:700}
+.jn-dl small{margin-left:6px;font-size:12px;color:var(--mute)}
+.jn-sub .btn[disabled]{opacity:1;background:var(--card2);color:var(--mute);box-shadow:inset 0 0 0 1px var(--line);cursor:default}
+.jn-sub section .btn{margin-top:auto;align-self:flex-start}
+.sb-ctx{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:-8px 0 18px;padding:12px 16px;border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.sb-ctx span{font-size:13px;color:var(--mute)}.sb-ctx b{font-size:15.5px}.sb-ctx a{margin-left:auto;font-weight:700;color:var(--em);font-size:14px}
 
 .lg-mw{z-index:500}.toast{z-index:700}.ap-agree.bad{box-shadow:inset 0 0 0 1.5px var(--pri);border-radius:14px}
 </style>
@@ -3161,6 +3182,32 @@ function bizAdmin(after){
  w.onkeydown=e=>{ if(e.key==='Escape'){ e.preventDefault(); close(); } };
  setTimeout(()=>$('#baN0',w)?.focus(),60);
 }
+
+/* ───────── 서류: 사업 · 강사 구분 · 프로그램별로 거르기 ─────────
+   시트 「서류」 탭: 사업(비우면 모든 사업) · 강사 구분(교원 · 외부강사, 비우면 모두) · 프로그램(쉼표, 비우면 모두).
+   어떤 사업에 그 사업 전용 서류가 있으면 그 서류만, 없으면 사업 칸이 빈 공통 서류를 보여 줘요. */
+const SPROUT_DEMO_DOCS=(()=>{ const F='hwp,hwpx,pdf,jpg,png', pre=(id,name,kind,desc)=>({id,name,category:'강의 전 서류',phase:'강의 전',cycle:'수업 시작 전',due:'수업 시작 전',who:kind||'모든 강사',formats:F,form:'',desc,required:'Y',biz:'sprout',kind:kind||'',progs:''}),
+ post=(id,name,desc,progs)=>({id,name,category:'강의 후 서류',phase:'강의 후',cycle:'수업 종료 후',due:'수업 종료 후',who:'모든 강사',formats:F,form:'',desc,required:'Y',biz:'sprout',kind:'',progs:progs||''});
+ return [pre('SA1','안전관리 운영 전 체크리스트','교원, 외부강사','수업 전 안전 점검 체크리스트'),pre('SA2','안전관리 서약서','교원, 외부강사','안전관리 수칙을 지키겠다는 서약서'),pre('SA3','강사 서약서','외부강사','외부강사 서약서'),pre('SA4','강사 활동 확인서','교원, 외부강사','학교에서 확인받는 강사 활동 확인서 (교원은 예전 「교원 출강 확인서」)'),
+  pre('SA5','성범죄 및 아동학대 전력 조회 동의서','외부강사','경력 조회를 위한 동의서'),pre('SA6','성범죄 및 아동학대 사실 부존재 확인 서약서','외부강사','전력이 없음을 확인하는 서약서'),pre('SA7','사회적 배려형 확인서','교원, 외부강사','사회적 배려형 수업 확인서'),
+  post('SB1','강사 참여확인서','수업에 참여한 강사 확인서'),post('SB2','간식 수령 확인서','학생 간식을 받았다는 확인서'),post('SB3','일회성 교구재 수령 확인서','일회성 교구재를 받았다는 확인서','마르코, 뉴턴, 알파고'),post('SB4','모니터링 체크리스트','수업 모니터링 체크리스트'),
+  post('SB5','안전관리 서약서','수업 후 안전관리 서약서'),post('SB6','운영 후 체크리스트','수업을 마친 뒤 점검 체크리스트'),post('SB7','프로그램 결과보고서','운영 결과 · 성과 정리'),post('SB8','인건비 지급 신청서','파일 이름: 인건비 지급 신청서_성함(주/보)')]; })();
+if(!CONFIG.API_URL&&!DEMO.docs.some(d=>d.biz==='sprout')) DEMO.docs.push(...SPROUT_DEMO_DOCS);
+let DOCX=Object.assign({biz:'',kind:'',prog:''},store.get('ican-docx')||{});
+const dList=v=>String(v||'').split(',').map(s=>s.trim()).filter(Boolean);
+/* 거르기 전 전체 서류: D가 바뀌면(시트를 새로 읽으면) 새로 잡음 */
+const DOCS_ALL=new WeakMap(); const docsSrc=()=>{ if(!DOCS_ALL.has(D)) DOCS_ALL.set(D,D.docs||[]); return DOCS_ALL.get(D); };
+/* 고른 사업 · 구분 · 프로그램에 맞는 서류 (구분 · 프로그램을 아직 안 골랐으면 그 조건이 있는 서류는 빼고) */
+function docsFor(c){ c=c||DOCX; const all=docsSrc(), own=all.filter(d=>d.biz&&d.biz===c.biz); const L=own.length?own:all.filter(d=>!d.biz);
+ return L.filter(d=>(!dList(d.kind).length||dList(d.kind).includes(c.kind))&&(!dList(d.progs).length||dList(d.progs).includes(c.prog))); }
+const docOpts=b=>{ const all=docsSrc().filter(d=>d.biz===b); return {kinds:[...new Set(all.flatMap(d=>dList(d.kind)))], progs:[...new Set([...all.flatMap(d=>dList(d.progs)),...(all.some(d=>dList(d.progs).length)?progs(b).map(p=>p.name):[])])]}; };
+function applyDocCtx(){ if(!DOCX.biz) DOCX.biz=(AUTH.u&&AUTH.u.biz)||''; D.docs=docsFor(DOCX); }
+function setDocCtx(c){ DOCX=Object.assign({},DOCX,c); store.set('ican-docx',DOCX); applyDocCtx(); }
+const docCtxTxt=()=>{ const b=BIZ.get(DOCX.biz); return [b&&b.name,DOCX.kind,DOCX.prog].filter(Boolean).join(' · '); };
+/* 서류마다 받는 파일 형식(시트 「파일 형식」, 비우면 한글) */
+const docExts=d=>{ const L=dList((d&&d.formats)||'hwp,hwpx').map(x=>x.toLowerCase().replace(/^\./,'')); return L.length?L:['hwp','hwpx']; };
+const hwpOnlyDoc=d=>docExts(d).every(x=>/^hwpx?$/.test(x));
+const extLbl=d=>hwpOnlyDoc(d)?'한글(hwp·hwpx)만':docExts(d).join(' · ');
 
 /* ───────────────── 라우팅 ───────────────── */
 const ROUTES = [
@@ -3910,11 +3957,13 @@ const PHASE_TXT = {
  post:{title:'강의 후 서류 제출', lead:'강의를 <b>마친 뒤</b> 내는 서류예요. <b>출석부</b>와 <b>수업 사진</b> 두 가지만 내면 되고, <b>세 단계</b>(내 정보 → 파일 첨부 → 확인)면 끝나요. 파일 이름은 <span class="hl">자동으로 정리</span>돼요.'}
 };
 const submitView = phase => el => {
- if(SUB.phase!==phase){ SUB.phase=phase; SUB.step=1; SUB.picked=[]; SUB.files={}; }
+ applyDocCtx(); const ck=JSON.stringify(DOCX);
+ if(SUB.phase!==phase||SUB.ctx!==ck){ SUB.phase=phase; SUB.ctx=ck; SUB.step=1; SUB.picked=[]; SUB.files={}; }
  if(param){ SUB.picked=[param]; SUB.step = SUB.info.name?2:1; }
  const other = phase==='pre' ? ['post-submit','강의 후 서류 제출로'] : ['pre-submit','강의 전 서류 제출로'];
  el.innerHTML = `<div class="phase-sw" role="tablist" aria-label="제출 구분"><a href="#pre-submit" data-go="pre-submit" role="tab" aria-selected="${phase==='pre'}">강의 전 서류</a><a href="#post-submit" data-go="post-submit" role="tab" aria-selected="${phase==='post'}">강의 후 서류</a></div>
  <h1 class="pt">${PHASE_TXT[phase].title}</h1><p class="lead">${PHASE_TXT[phase].lead}</p>
+ ${docCtxTxt()?`<div class="sb-ctx"><span>지금 내는 서류</span><b>${esc(docCtxTxt())}</b><a href="#join-submit" data-go="join-submit">사업 바꾸기</a></div>`:''}
  ${isAdmin()?`<div class="admbar" role="note"><span class="admtag">관리자 미리보기</span><span>아래 단계를 누르면 정보를 입력하지 않아도 바로 볼 수 있어요. 빈칸은 예시 값으로 채워져요.</span><button type="button" class="btn sm" id="admReset">처음부터 다시</button></div>`:''}
  <ol class="steps" id="steps"></ol><section class="card form" id="sf"></section>`;
  if(isAdmin()) $('#admReset').onclick=()=>{ SUB.step=1; SUB.picked=[]; SUB.files={}; SUB.no=null; if(SUB.info._sample) SUB.info=store.get('ican-info')||{}; drawSubmit(); };
@@ -4019,8 +4068,8 @@ function drawSubmit(){
  }
  else if(SUB.step===3){
   const SL=subSlots(), multi=subMulti(), dropH=({key,id})=>{ const d=docById(id), k=key; return `<div class="drop" data-id="${esc(k)}">
-   <div class="dh"><strong>${esc(d.name)}</strong><span class="pill hwpo">${HWP_LABEL}만</span>${String(d.issued||'').toUpperCase()==='Y'?`<span class="pill issued">병원·보건소 발급 서류</span>`:`<button type="button" class="btn hwp" data-form="${esc(id)}"><span class="hwpic" aria-hidden="true">한</span>한글 양식 내려받기</button>`}<label class="btn" for="in-${esc(k).replace(/@/g,'-')}">파일 고르기</label><input class="sr" type="file" id="in-${esc(k).replace(/@/g,'-')}" multiple accept=".hwp,.hwpx"></div>
-   ${String(d.issued||'').toUpperCase()==='Y'?`<p class="hwptip">병원·보건소에서 받은 서류는 <b>스캔본이나 사진을 한글 문서에 넣어</b>(한글 [입력] → [그림]) 저장한 뒤 올려 주세요.</p>`:''}<p class="note" style="margin:6px 0 0">한글 파일만 올릴 수 있어요 · 끌어다 놓아도 됩니다 · 한 파일 ${CONFIG.MAX_MB}MB까지</p><ul class="files"></ul></div>`; };
+   <div class="dh"><strong>${esc(d.name)}</strong><span class="pill hwpo">${esc(extLbl(d))}</span>${String(d.issued||'').toUpperCase()==='Y'?`<span class="pill issued">병원·보건소 발급 서류</span>`:`<button type="button" class="btn hwp" data-form="${esc(id)}"><span class="hwpic" aria-hidden="true">한</span>한글 양식 내려받기</button>`}<label class="btn" for="in-${esc(k).replace(/@/g,'-')}">파일 고르기</label><input class="sr" type="file" id="in-${esc(k).replace(/@/g,'-')}" multiple accept="${docExts(d).map(x=>'.'+x).join(',')}"></div>
+   ${String(d.issued||'').toUpperCase()==='Y'?`<p class="hwptip">병원·보건소에서 받은 서류는 <b>스캔본이나 사진을 한글 문서에 넣어</b>(한글 [입력] → [그림]) 저장한 뒤 올려 주세요.</p>`:''}<p class="note" style="margin:6px 0 0">${hwpOnlyDoc(d)?'한글 파일만':esc(docExts(d).join(' · '))+' 파일을'} 올릴 수 있어요 · 끌어다 놓아도 됩니다 · 한 파일 ${CONFIG.MAX_MB}MB까지</p><ul class="files"></ul></div>`; };
   f.innerHTML = (multi?`<p class="slot-lead">학교를 ${new Set(SL.map(x=>x.a.id)).size}곳 골랐어요. <b>학교마다</b> 출석부와 수업 사진을 따로 올려 주세요.</p>`+[...new Set(SL.map(x=>x.a.id))].map(aid=>{ const L=SL.filter(x=>x.a.id===aid), a=L[0].a, n=(SUB.info.sessions||[]).filter(s=>s.a===aid).length; return `<section class="slot" style="--sc:${SCH_COLORS[a.c]||'#C8323F'}"><h3 class="slot-h"><i></i><b>${esc(a.school||'학교')}</b>${a.field?fieldTag(a.field):''}<span>${esc(a.prog||'')}</span><em>${n}회</em></h3>${L.map(dropH).join('')}</section>`; }).join(''):SL.map(dropH).join('')) +
    `<div class="err" id="err"></div><div class="navbtn"><button class="btn" id="pv">이전</button><button class="btn p" id="nx">다음</button></div>`;
   f.querySelectorAll('[data-form]').forEach(b=>b.onclick=()=>openForm(docById(b.dataset.form)));
@@ -4057,7 +4106,7 @@ function addFiles(id,list,z){
  const d=docById(id);
  const bad=[];
  for(const file of list){
-  if(!HWP_EXT.includes(ext(file.name))){bad.push(`${file.name}: 한글(hwp·hwpx) 파일만 올릴 수 있어요. PDF·사진은 한글 문서에 붙여 넣어 저장해 주세요`);continue;}
+  if(!docExts(d).includes(ext(file.name))){bad.push(hwpOnlyDoc(d)?`${file.name}: 한글(hwp·hwpx) 파일만 올릴 수 있어요. PDF·사진은 한글 문서에 붙여 넣어 저장해 주세요`:`${file.name}: ${docExts(d).join(' · ')} 파일만 올릴 수 있어요`);continue;}
   if(file.size>CONFIG.MAX_MB*1048576){bad.push(`${file.name}: ${CONFIG.MAX_MB}MB 초과`);continue;}
   (SUB.files[id] ||= []).push(file);
  }
@@ -4080,7 +4129,7 @@ async function sendAll(){
    btn.textContent=`올리는 중… ${i+1}/${jobs.length}`;
    const {id,a,file}=jobs[i]; const d=docById(id);
    if(CONFIG.API_URL){
-    const ses=SUB.phase==='post'?(SUB.info.sessions||[]):[]; const j=await apiPost({action:'submit',no,biz:(AUTH.u&&AUTH.u.biz)||'',...SUB.info,sessions:undefined,phase:SUB.phase==='pre'?'강의 전':'강의 후',school:a?a.school:(SUB.info.school||''),...(a?{prog:a.prog,field:a.field}:{}),classDates:ses.map(s=>`${s.date} ${s.start}~${s.end}`+((SUB.info.assign||[]).length>1?` ${s.school}(${s.prog})`:'')).join(' / '),classCount:ses.length,docId:id,docName:d.name,fileName:file.name,mimeType:file.type||'application/octet-stream',file:await toB64(file)});
+    const ses=SUB.phase==='post'?(SUB.info.sessions||[]):[]; const j=await apiPost({action:'submit',no,biz:DOCX.biz||(AUTH.u&&AUTH.u.biz)||'',kind:DOCX.kind,progType:DOCX.prog,...SUB.info,sessions:undefined,phase:SUB.phase==='pre'?'강의 전':'강의 후',school:a?a.school:(SUB.info.school||''),...(a?{prog:a.prog,field:a.field}:{}),classDates:ses.map(s=>`${s.date} ${s.start}~${s.end}`+((SUB.info.assign||[]).length>1?` ${s.school}(${s.prog})`:'')).join(' / '),classCount:ses.length,docId:id,docName:d.name,fileName:file.name,mimeType:file.type||'application/octet-stream',file:await toB64(file)});
     if(!j.ok) throw new Error(j.error==='NOT_REGISTERED' ? '등록된 강사 정보와 맞지 않아요. 이름과 연락처를 다시 확인하거나 담당자에게 문의해 주세요.' : (j.error||'업로드 실패'));
    } else await new Promise(r=>setTimeout(r,450));
    bar.querySelector('i').style.width=((i+1)/jobs.length*100)+'%';
@@ -5297,12 +5346,24 @@ JV['join-iv']=el=>{
    <dl class="ab-facts"><div><dt>면접 일정</dt><dd>${esc(a.ivFix||'아직 정해지지 않았어요')}</dd></div><div><dt>장소</dt><dd>${esc(a.ivPlace||'일정 안내 때 알려 드려요')}</dd></div></dl></div>`;
   out.firstElementChild.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.23,1,.32,1)'}); };
 };
-JV['join-submit']=el=>{ const u=AUTH.u, cnt=ph=>(D.docs||[]).filter(d=>phaseOf(d)===ph).length;
- el.innerHTML=`<h1 class="pt">서류 제출</h1><p class="lead">강사로 확정된 선생님은 로그인해서 강의 전 · 후 서류를 한글 파일로 올려요.</p>
-  <div class="jn-sub"><section style="--c:#5B6CD6"><span class="jn-si"><svg class="i"><use href="#i-badge"/></svg></span><h2>강의 전 서류</h2><p>수업을 시작하기 전에 내는 서류예요. 계약 · 인적사항 관련 서류가 들어가요.</p><small>서류 ${cnt('pre')}종</small><button type="button" class="btn p" data-sb="pre-submit">${u?'강의 전 서류 내기':'로그인하고 내기'}</button></section>
-   <section style="--c:#D94452"><span class="jn-si"><svg class="i"><use href="#i-up"/></svg></span><h2>강의 후 서류</h2><p>수업을 마친 뒤 출석부와 수업 사진을 학교별로 올려요.</p><small>서류 ${cnt('post')}종</small><button type="button" class="btn p" data-sb="post-submit">${u?'강의 후 서류 내기':'로그인하고 내기'}</button></section></div>
-  <div class="jn-tip"><b>내기 전에 확인해 주세요</b><span>모든 서류는 한글(hwp · hwpx) 파일로만 받아요. 종이 서류는 스캔하거나 사진을 찍어 한글 문서에 넣어 저장해요.</span><div><button type="button" class="btn" data-jn="write-guide">서류 작성법</button><button type="button" class="btn" data-jn="submit-guide">제출 가이드</button></div></div>`;
-};
+JV['join-submit']=el=>{ const u=AUTH.u, B=BIZ.list(); if(!B.some(b=>b.key===DOCX.biz)) DOCX.biz=(u&&B.some(b=>b.key===u.biz)&&u.biz)||(B[0]||{}).key||'';
+ const draw=()=>{ const o=docOpts(DOCX.biz); if(!o.kinds.includes(DOCX.kind)) DOCX.kind=''; if(o.progs.length&&DOCX.prog&&!o.progs.includes(DOCX.prog)&&DOCX.prog!=='그 밖의 프로그램') DOCX.prog='';
+  const need=(o.kinds.length&&!DOCX.kind)?'kind':(o.progs.length&&!DOCX.prog)?'prog':'', L=docsFor(DOCX), ph=p=>L.filter(d=>phaseOf(d)===p), b=BIZ.get(DOCX.biz)||{name:''};
+  const hwpOnly=L.every(d=>dList(d.formats||'hwp,hwpx').every(x=>/^hwpx?$/.test(x)));
+  const list=p=>ph(p).length?`<ol class="jn-dl">${ph(p).map(d=>`<li><span>${esc(d.name)}</span>${hwpOnly?'':`<small>${esc(dList(d.formats).join(' · '))}</small>`}</li>`).join('')}</ol>`:'<p class="note">낼 서류가 아직 없어요.</p>';
+  const card=(p,t,c,ic,lead)=>`<section style="--c:${c}"><span class="jn-si"><svg class="i"><use href="#${ic}"/></svg></span><h2>${t}</h2><p>${lead}</p><small>${need?'위에서 고르면 낼 서류가 나와요':`서류 ${ph(p).length}종`}</small>${need?'':list(p)}<button type="button" class="btn p" data-sb="${p}-submit" ${need||!ph(p).length?'disabled':''}>${need?(need==='kind'?'강사 구분을 먼저 골라 주세요':'프로그램을 먼저 골라 주세요'):(u?t+' 내기':'로그인하고 내기')}</button></section>`;
+  el.innerHTML=`<h1 class="pt">서류 제출</h1><p class="lead">사업을 고르면 그 사업에서 내는 강의 전 · 후 서류가 나와요. 강사로 확정된 선생님은 로그인해서 올려요.</p>
+   <div class="jn-ctx"><div class="fld"><span class="jn-ql" id="jnBzL">어느 사업 서류를 낼까요?</span><div class="jn-bz" role="group" aria-labelledby="jnBzL">${B.map(x=>`<button type="button" data-bz="${esc(x.key)}" style="--bc:${x.color}" aria-pressed="${x.key===DOCX.biz}">${esc(x.name)}</button>`).join('')}</div></div>
+    ${o.kinds.length?`<div class="fld"><span class="jn-ql" id="jnKdL">어떤 강사로 참여하나요?</span><div class="jn-seg" role="group" aria-labelledby="jnKdL">${o.kinds.map(k=>`<button type="button" data-kd="${esc(k)}" aria-pressed="${k===DOCX.kind}">${esc(k)}</button>`).join('')}</div></div>`:''}
+    ${o.progs.length?`<div class="fld"><span class="jn-ql" id="jnPgL">어떤 프로그램을 운영하나요?</span><div class="jn-seg wrap" role="group" aria-labelledby="jnPgL">${[...o.progs,'그 밖의 프로그램'].map(k=>`<button type="button" data-pp="${esc(k)}" aria-pressed="${k===DOCX.prog}">${esc(k)}</button>`).join('')}</div></div>`:''}</div>
+   <div class="jn-sub">${card('pre','강의 전 서류','#5B6CD6','i-badge',`수업을 시작하기 전에 내는 ${esc(b.name)} 서류예요.`)}${card('post','강의 후 서류','#D94452','i-up',`수업을 마친 뒤 내는 ${esc(b.name)} 서류예요.`)}</div>
+   <div class="jn-tip"><b>내기 전에 확인해 주세요</b><span>${hwpOnly?'모든 서류는 한글(hwp · hwpx) 파일로만 받아요. 종이 서류는 스캔하거나 사진을 찍어 한글 문서에 넣어 저장해요.':'서류마다 받는 파일 형식이 이름 옆에 적혀 있어요.'}</span><div><button type="button" class="btn" data-jn="write-guide">서류 작성법</button><button type="button" class="btn" data-jn="submit-guide">제출 가이드</button></div></div>`;
+  const ctx=el.querySelector('.jn-ctx'); ctx.onclick=e=>{ const t=e.target.closest('[data-bz],[data-kd],[data-pp]'); if(!t) return;
+   if(t.dataset.bz) setDocCtx({biz:t.dataset.bz,kind:'',prog:''}); else if(t.dataset.kd) setDocCtx({kind:t.dataset.kd}); else setDocCtx({prog:t.dataset.pp});
+   const y=(el.closest('.ld')||{}).scrollTop; draw(); const s=el.closest('.ld'); if(s) s.scrollTop=y; const f=el.querySelector(`[data-bz="${CSS.escape(DOCX.biz)}"]`); if(t.dataset.bz&&f) f.focus({preventScroll:true});
+   el.querySelectorAll('.jn-sub section').forEach((c,i)=>c.animate([{opacity:.4,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220,delay:i*40,easing:'cubic-bezier(.23,1,.32,1)'})); };
+  setDocCtx({}); store.set('ican-lastbiz',DOCX.biz); };
+ draw(); };
 function joinMain(id){ const cur=JOIN.find(j=>j[0]===id)||JOIN[0], gk=jgOf(cur[0]), G=JGRP[gk], L=JOIN.filter(x=>G.ids.includes(x[0]));
  return `<section class="pv-sec"><div class="ld-w"><nav class="ab-bc" aria-label="현재 위치"><a href="#home">홈</a><span aria-hidden="true">›</span><a href="#${G.ids[0]}">${G.t}</a><span aria-hidden="true">›</span><span aria-current="page">${cur[1]}</span></nav>
   <div class="jn"><nav class="jn-nav" aria-label="${G.t} 메뉴"><h2>${G.t}</h2><ol>${L.map(([k,t,s],i)=>`<li><a href="#${k}" ${k===cur[0]?'aria-current="page"':''}><i>${i+1}</i><span><b>${t}</b><small>${s}</small></span></a></li>`).join('')}</ol></nav>
