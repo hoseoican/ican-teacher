@@ -3215,7 +3215,7 @@ function render(){
  moveInd();
  { const lp=$('#lp'), guest=!AUTH.u&&!admIn(), ab=/^about(-|$)/.test(id), al={'pre-submit':'join-submit','post-submit':'join-submit','status':'join-submit','forms':'join-submit','fees':'join-step','mypage':'join-step'}, pp=JOIN_PUB.includes(id)||(guest&&(r==='programs'||r==='faq'||r==='classes'||JOIN_IDS.includes(id)||!!al[r]));
   if(ab||pp){ landing(true,ab?'about':(JOIN_PUB.includes(id)?id:(guest&&al[r])||r),ab?id.slice(6):''); clearTimeout(heroTimer); clearTimeout(qTimer); $('#view').innerHTML=''; param=null; return; }
-  if(r==='home'&&guest){ landing(true,'home'); clearTimeout(qTimer); $('#view').innerHTML=''; param=null; return; } else if(lp){ lp.remove(); document.body.classList.remove('lp-on'); } }
+  if(r==='home'){ landing(true,'home'); clearTimeout(qTimer); $('#view').innerHTML=''; param=null; return; } else if(lp){ lp.remove(); document.body.classList.remove('lp-on'); } }
  clearTimeout(heroTimer); clearTimeout(qTimer); $('#view').innerHTML = ''; if(R.auth&&!canSee()) loginGate($('#view'),R); else VIEWS[r]($('#view')); window.scrollTo({top:0});
  const label=(ROUTES.find(x=>x.id===r)||{}).label||'홈'; const bzT=BIZ.cur(); document.title = `${label} | 강사 지원센터${bzT?' · '+bzT.name:''}`;
  if(rendered && location.hash){ const hd=$('#view h1, #view h2'); if(hd){ hd.setAttribute('tabindex','-1'); hd.focus({preventScroll:true}); } }
@@ -3381,7 +3381,7 @@ QICONS['pre-submit']=`<svg viewBox="0 0 132 118" aria-hidden="true"><defs><linea
   <circle cx="92" cy="88" r="17" fill="url(#qg2)" stroke="#fff" stroke-width="3"/><path d="M92 80v16M84 88h16" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
   <path d="M30 18l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FFC93C"/></svg>`;
 const TILES = [
- {r:'programs',t:'프로그램 소개',get s(){ return `호서대학교 1학기 프로그램 ${progs().length}개`; },c:'#2C7BD0',i:'i-grid'},
+ {r:'programs',t:'프로그램 소개',get s(){ return `사업별 프로그램 ${progAll().length}개`; },c:'#2C7BD0',i:'i-grid'},
  {r:'apply',t:'강사 신청',s:'분야를 고르고 바로 신청',c:'#E9792A',i:'i-hand'},
  {r:'classes',t:'수업 신청',s:'학교별 수업을 골라 강사로 지원',c:'#1F8F95',i:'i-cal'},
  {r:'pre-submit',t:'강의 전 서류',s:'합격 후 내는 서류 5가지',c:'#5B6CD6',i:'i-badge'},
@@ -5003,6 +5003,11 @@ function landing(force,page='home',key=''){
        <div class="ld-apv" aria-hidden="true">${pics.length?pics.map(p=>`<span class="ph" style="--fc:${PFC[p.field]||'#C8303D'}">${pgPic(p)}</span>`).join(''):`<span class="soon">${buddy()}프로그램 준비 중</span>`}</div></div></li>`; }).join('')}</ul>
     <div class="ld-apdot" role="group" aria-label="사업 패널 고르기">${B.map(b=>`<button type="button" data-dot="${esc(b.key)}" aria-pressed="${b.key===LD.acc}" aria-label="${esc(b.name)}" style="--bc:${b.color}"><i></i></button>`).join('')}</div></div></div></section>
 
+   <section class="ld-sec ld-qk" id="ldQk" aria-labelledby="ldQkT"><div class="ld-w"><div class="ld-sh"><div><span class="ld-k">바로가기</span><h2 id="ldQkT">무엇을 도와드릴까요?</h2><p>카드를 넘기거나 눌러서 바로 이동하세요.</p></div></div>
+    <div class="quick" id="quick" aria-roledescription="carousel" aria-label="바로가기">
+     <div class="qstage" id="qstage" tabindex="0">${TILES.map((t,i)=>`<button type="button" class="qc" style="--c:${t.c}" data-i="${i}" aria-label="${t.t}: ${t.s}"><span class="chip">${pad(i+1)}</span><span class="ill">${QICONS[t.r]||`<svg viewBox="0 0 132 118" aria-hidden="true"><ellipse cx="66" cy="106" rx="40" ry="5" fill="rgba(0,0,0,.06)"/><rect x="30" y="18" width="72" height="80" rx="20" fill="#fff" stroke="#eee" stroke-width="2"/><svg x="44" y="34" width="44" height="44" viewBox="0 0 24 24" class="i" style="color:${t.c}"><use href="#${t.i}"/></svg></svg>`}</span><h3>${t.t}</h3><p>${t.s}</p><span class="go">바로 가기<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>`).join('')}</div>
+     <div class="qctl"><button type="button" class="nb" id="qPrev" aria-label="이전 카드"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="nb" id="qPlay" aria-label="자동 넘김 멈추기"><svg class="i" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button><div class="qdots" id="qdots">${TILES.map(t=>`<button type="button" aria-label="${t.t}"></button>`).join('')}</div><button type="button" class="nb" id="qNext" aria-label="다음 카드"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    </div></div></section>
    <section class="ld-sec alt" id="ldProg" aria-labelledby="ldProgT"><div class="ld-w"><div class="ld-sh"><div><span class="ld-k">프로그램 둘러보기</span><h2 id="ldProgT">사업별 프로그램</h2><p>카드를 누르면 수업 내용과 차시 구성을 자세히 볼 수 있어요. 로그인하지 않아도 돼요.</p></div></div>
     ${bizTabs(LD.biz,'ldBz')}<div class="ld-fc" id="ldFc" role="group" aria-label="분야"></div><div class="ld-pg" id="ldPg" aria-live="polite"></div>
     <div class="ld-more"><button type="button" class="ld-btn g big" id="ldAll">프로그램 전체 보기</button></div></div></section>
@@ -5023,14 +5028,14 @@ function landing(force,page='home',key=''){
     <button type="button" data-home style="--c:${RI.home[1]}" ${LD.page==='home'?'class="cur" aria-current="page"':''}>${rItem('home','홈')}</button>${MG.map(([k,t,d])=>d?`<button type="button" data-pg="${k}" style="--c:${RI[k][1]}" ${k===navCur()?'class="cur" aria-current="page"':''}>${rItem(k,t)}</button>`:`<button type="button" data-mg="${k}" style="--c:${RI[k][1]}" aria-expanded="false" aria-controls="ldMega" ${k===navCur()?'class="cur" aria-current="true"':''}>${rItem(k,t)}<svg class="rc" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('')}</nav>
     <div class="ld-mega" id="ldMega" hidden role="region" aria-label="소메뉴"><div class="ld-mgi" id="ldMgi"></div></div>
    <header class="ld-top"><div class="ld-w"><a class="ld-logo" href="#home" data-home><img src="${BADGE}" alt="I CAN 해요" width="62" height="34"><b>강사 지원센터</b></a>
-    <div class="ld-act">${ADMIN.on?'<button type="button" class="ld-btn ld-adm" id="ldAdm"><span class="adm-dot" aria-hidden="true"></span>관리자<span class="s"> 미리보기</span></button>':''}<button type="button" class="ld-btn p" id="ldIn"><svg class="i"><use href="#i-user"/></svg>강사 로그인</button><button type="button" class="ld-menu" id="ldMenu" aria-expanded="false" aria-controls="ldMnav" aria-label="메뉴 열기"><span></span><span></span><span></span></button></div></div>
+    <div class="ld-act">${ADMIN.on?'<button type="button" class="ld-btn ld-adm" id="ldAdm"><span class="adm-dot" aria-hidden="true"></span>관리자<span class="s"> 미리보기</span></button>':''}${AUTH.u?`<button type="button" class="ld-btn p" id="ldMe"><svg class="i"><use href="#i-user"/></svg><span class="nm">${esc(AUTH.u.name)}</span> 선생님</button><button type="button" class="ld-btn g" id="ldOut">로그아웃</button>`:'<button type="button" class="ld-btn p" id="ldIn"><svg class="i"><use href="#i-user"/></svg>강사 로그인</button>'}<button type="button" class="ld-menu" id="ldMenu" aria-expanded="false" aria-controls="ldMnav" aria-label="메뉴 열기"><span></span><span></span><span></span></button></div></div>
     <div class="ld-mnav" id="ldMnav" hidden><div class="ld-w">${MG.map(([k,t,d],i)=>d?`<section class="ld-ac"><h2><button type="button" data-mgo="pg:${k}">${t}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></h2></section>`:`<section class="ld-ac"><h2><button type="button" data-ac="${k}" aria-expanded="false" aria-controls="ldAc${i}">${t}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2><div class="ld-acb" id="ldAc${i}"><div><div class="ld-acc2">${mega(k)}</div></div></div></section>`).join('')}
      ${ADMIN.on?'<div class="ld-mfoot"><button type="button" class="ld-btn ld-adm" data-adm><span class="adm-dot" aria-hidden="true"></span>관리자 미리보기</button></div>':''}</div></div></header>
    <main id="ldMain">${LD.page==='about'?aboutMain(LD.ab):(LD.page==='programs'||LD.page==='faq'||LD.page==='classes')?pubMain(LD.page):JOIN_IDS.includes(LD.page)?joinMain(LD.page):homeMain()}</main>
    <footer class="ld-foot"><div class="ld-w"><p><b>호서대학교 AI·SW교육센터</b></p><div class="lgs"><img src="assets/foot/hoseo.png" alt="호서대학교" height="28"><img src="assets/foot/aisw.png" alt="AI·SW교육센터" height="28"></div></div></footer>`;
   if(LD.page==='faq'&&w._fq!==1){ QNA.tab='faq'; w._fq=1; } else if(LD.page!=='faq') w._fq=0;
   if(LD.page==='classes'&&!AUTH.u&&!store.get('ican-myapp')&&w._cl!==1){ CL.field='전체 분야'; w._cl=1; }
-  w.dataset.page=LD.page; clearTimeout(heroTimer); if(LD.page==='home'){ paintProg(false); initHero(); } bind(); const vw=$('#ldView',w), vf=JV[LD.page]||VIEWS[LD.page]; if(vw&&vf) vf(vw);
+  w.dataset.page=LD.page; clearTimeout(heroTimer); if(LD.page==='home'){ paintProg(false); initHero(); clearTimeout(qTimer); initQuick(); } bind(); const vw=$('#ldView',w), vf=JV[LD.page]||VIEWS[LD.page]; if(vw&&vf) vf(vw);
   document.title=LD.page==='about'?`사업 소개${BIZ.get(LD.ab)?' · '+BIZ.get(LD.ab).name:''} | 강사 지원센터`:LD.page==='programs'?'프로그램 | 강사 지원센터':LD.page==='faq'?'자주 묻는 질문 | 강사 지원센터':LD.page==='classes'?'수업 신청 | 강사 지원센터':JOIN_IDS.includes(LD.page)?`${(JOIN.find(j=>j[0]===LD.page)||[])[1]} | 강사 신청 | 강사 지원센터`:'강사 지원센터 · 호서대학교 AI·SW교육센터';
  };
  const paintProg=(anim)=>{
@@ -5046,7 +5051,7 @@ function landing(force,page='home',key=''){
  const bind=()=>{
   w.querySelectorAll('[data-ld]').forEach(a=>a.onclick=e=>{ e.preventDefault(); a.dataset.ld==='top'?w.scrollTo({top:0,behavior:'smooth'}):toSec(a.dataset.ld); });
   w.querySelectorAll('[data-to]').forEach(a=>a.onclick=e=>{ e.preventDefault(); toPage(a.dataset.to); });
-  $('#ldIn',w).onclick=login;
+  { const li=$('#ldIn',w); if(li) li.onclick=login; const me=$('#ldMe',w); if(me) me.onclick=()=>close('mypage'); const lo=$('#ldOut',w); if(lo) lo.onclick=()=>logout(); }
   const mg=$('#ldMega',w), mgi=$('#ldMgi',w), nav=$('.ld-nav',w); let mgk='';
   const mgClose=(back)=>{ if(!mgk) return; const b=nav.querySelector(`[data-mg="${mgk}"]`); mgk=''; nav.querySelectorAll('[data-mg]').forEach(x=>x.setAttribute('aria-expanded','false')); mg.classList.remove('on'); setTimeout(()=>{ if(!mgk) mg.hidden=true; },180); scrim(false); place(); if(back&&b) b.focus(); };
   nav.onclick=e=>{ const d=e.target.closest('[data-pg]'); if(d){ mgClose(); QNA.tab='faq'; toPage(d.dataset.pg); return; } const b=e.target.closest('[data-mg]'); if(!b) return; const k=b.dataset.mg; if(mgk===k) return mgClose();
@@ -5073,10 +5078,10 @@ function landing(force,page='home',key=''){
    else if(t==='prog'){ PG.biz=k; PG.f='전체'; toPage('programs'); }
    else if(t==='pg'){ if(k==='faq') QNA.tab='faq'; toPage(k); } else if(t==='all'){ toPage('programs'); } else if(t==='apply') toPage('apply'); else if(t==='sec') toSec(k); };
   w._clk=e=>{ const g=e.target.closest('[data-mgo]'); if(g){ e.preventDefault(); mgo(g.dataset.mgo); return; } const h=e.target.closest('[data-home]'); if(h){ e.preventDefault(); goHome(); return; } if(mgk&&!e.target.closest('#ldMega,.ld-nav')) mgClose(); if(e.target.id==='ldScrim'&&!mn.hidden) mnSet(false); };
-  w.querySelectorAll('[data-adm]').forEach(b=>b.onclick=()=>{ ADM_IN=true; try{ sessionStorage.setItem('ican-adm-in','1'); }catch(e){} close('home'); });
+  w.querySelectorAll('[data-adm]').forEach(b=>b.onclick=()=>{ ADM_IN=true; try{ sessionStorage.setItem('ican-adm-in','1'); }catch(e){} close('pre-submit'); });
   w._key=e=>{ if(e.key!=='Escape') return; if(mgk){ e.stopPropagation(); mgClose(true); } else if(!mn.hidden){ e.stopPropagation(); mnSet(false); mb.focus(); } };
   if(!w._once){ w._once=1; w.addEventListener('click',e=>w._clk(e)); w.addEventListener('keydown',e=>w._key(e)); }
-  const adm=$('#ldAdm',w); if(adm) adm.onclick=()=>{ ADM_IN=true; try{ sessionStorage.setItem('ican-adm-in','1'); }catch(e){} close('home'); };
+  const adm=$('#ldAdm',w); if(adm) adm.onclick=()=>{ ADM_IN=true; try{ sessionStorage.setItem('ican-adm-in','1'); }catch(e){} close('pre-submit'); };
   if(LD.page!=='home'){ if(LD.page==='about') bindAbout(); if(JOIN_IDS.includes(LD.page)) bindJoin(); if(LD.page==='classes') bindCls(); return; }
   $('#ldIn2',w).onclick=login;
   const ba=$('#ldBa',w); if(ba) ba.onclick=()=>bizAdmin(()=>{ const y=w.scrollTop; paint(); w.scrollTop=y; });
@@ -5113,7 +5118,7 @@ function landing(force,page='home',key=''){
  /* 수업 신청: 로그인 전에는 「지원하기」를 누르면 로그인부터(로그인하면 포털 수업 신청으로) */
  const bindCls=()=>{ w.querySelectorAll('[data-clin]').forEach(b=>b.onclick=()=>loginModal(()=>close('classes')));
   if(!w._clG){ w._clG=e=>{ if(LD.page!=='classes'||AUTH.u||!document.body.contains(w)) return; const t=e.target.closest('[data-ap],#cdvGo,.ccd-go'); if(!t) return; e.preventDefault(); e.stopPropagation(); const cv=document.querySelector('.cdv'); if(cv) cv.remove(); loginModal(()=>close('classes')); }; document.addEventListener('click',w._clG,true); } };
- const goHome=()=>{ if(AUTH.u||admIn()) close('home'); else if(location.hash==='#home'||location.hash==='') w.go('home'); else location.hash='home'; };
+ const goHome=()=>{ if(location.hash==='#home'||location.hash==='') w.go('home'); else location.hash='home'; };
  const reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
  w.go=(pg,k='',force)=>{ const pp=param; if(pg===LD.page&&k===LD.ab&&$('#ldMain',w)){ const vf=JV[pg]||VIEWS[pg]; if(vf&&$('#ldView',w)){ const y=w.scrollTop; param=pp; vf($('#ldView',w)); param=null; if(!force) w.scrollTop=y; } return; } const same=pg===LD.page, main=$('#ldMain',w), tabs=$('.ab-tabs',w);
   const hd=$('.ab-hd',w), keepY=same&&pg==='about'&&hd?Math.min(w.scrollTop,hd.offsetTop+hd.offsetHeight-$('.ld-top',w).offsetHeight):0;
