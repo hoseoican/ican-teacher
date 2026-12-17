@@ -2838,6 +2838,10 @@ details.q.fb{width:min(880px,100%)}
 .wg-ft{display:flex;justify-content:space-between;gap:8px;padding:8px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--mute);background:var(--card2)}
 @media (max-width:700px){.wg-win{left:8px!important;right:8px;top:auto!important;bottom:8px;width:auto;max-height:70dvh}.wg-hd{cursor:default}.wg-ft span:last-child{display:none}}
 @media (prefers-reduced-motion:reduce){.wg-win{transition:none}}
+.wg-rs{position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,color-mix(in srgb,var(--ink) 28%,transparent) 50% 56%,transparent 56% 66%,color-mix(in srgb,var(--ink) 28%,transparent) 66% 72%,transparent 72%)}
+.wg-ft{padding-right:28px}
+@media (max-width:700px){.wg-rs{display:none}}
+.wg-ol ul li{display:list-item}.wg-ol ul li .ul{display:inline}
 
 .lg-mw{z-index:500}.toast{z-index:700}.ap-agree.bad{box-shadow:inset 0 0 0 1.5px var(--pri);border-radius:14px}
 </style>
@@ -3260,14 +3264,16 @@ const extLbl=d=>hwpOnlyDoc(d)?'한글(hwp·hwpx)만':docExts(d).join(' · ');
 /* ───────── 서류 작성법 작은 창: 페이지를 떠나지 않고 띄움, 제목 띠를 잡고 옮길 수 있음 ───────── */
 function wgOpen(id,from){
  const d=docById(id)||docsSrc().find(x=>x.id===id); if(!d) return;
- const G=(D.writeGuide||[]).filter(g=>g.docId===id).sort((a,b)=>(+a.page||0)-(+b.page||0)||(+a.order||0)-(+b.order||0));
+ /* 이 서류 작성법이 없으면 이름이 같은 다른 서류(예: 디지털새싹 인건비 지급 신청서 → 공통 인건비 지급 신청서)의 작성법을 씀 */
+ const nk=v=>String(v||'').replace(/\s/g,''), WG=D.writeGuide||[], same=docsSrc().filter(x=>x.id!==id&&nk(x.name)===nk(d.name)).map(x=>x.id), gid=WG.some(g=>g.docId===id)?id:(same.find(x=>WG.some(g=>g.docId===x))||id);
+ const G=WG.filter(g=>g.docId===gid).sort((a,b)=>(+a.page||0)-(+b.page||0)||(+a.order||0)-(+b.order||0));
  let w=$('#wgWin'); const fresh=!w;
  if(!w){ w=document.createElement('section'); w.id='wgWin'; w.className='wg-win'; w.setAttribute('role','dialog'); w.setAttribute('aria-modal','false'); w.setAttribute('aria-labelledby','wgT'); document.body.appendChild(w); }
  const lines=s=>String(s||'').split('\n').filter(Boolean).map(x=>`<li>${markText(x)}</li>`).join('');
  w.innerHTML=`<header class="wg-hd" id="wgHd"><span class="wg-grip" aria-hidden="true"></span><div><small>작성법</small><h2 id="wgT" tabindex="-1">${esc(d.name)}</h2></div><button type="button" class="wg-x" aria-label="작성법 창 닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
   <div class="wg-bd">${G.length?`<ol class="wg-ol">${G.map((g,i)=>`<li><div class="wg-n">${i+1}</div><div><b>${esc(g.title)}${g.page?`<span class="wg-pg">${g.page}쪽</span>`:''}</b><ul>${lines(g.body)}</ul>${g.example?`<p class="wg-ex"><span>예시</span>${esc(g.example)}</p>`:''}${g.caution?`<p class="wg-ca"><span>주의</span>${esc(g.caution)}</p>`:''}</div></li>`).join('')}</ol>`
    :`<div class="wg-empty">${buddy('','56')}<p>이 서류 작성법은 아직 올라오지 않았어요.<br>${esc(d.desc||'')}</p></div>`}</div>
-  <footer class="wg-ft"><span>${esc(extLbl(d))} 파일</span><span>제목 띠를 잡고 옮길 수 있어요</span></footer>`;
+  <footer class="wg-ft"><span>${esc(extLbl(d))} 파일</span><span>제목 띠로 옮기고, 오른쪽 아래 모서리로 크기를 바꿔요</span></footer><span class="wg-rs" aria-hidden="true"></span>`;
  const small=matchMedia('(max-width:700px)').matches;
  if(fresh&&!small){ const r=from?from.getBoundingClientRect():{left:innerWidth/2,top:120,bottom:160}, W=Math.min(420,innerWidth-24), H=Math.min(560,innerHeight-24);
   w.style.left=Math.max(12,Math.min(r.left-W-16>12?r.left-W-16:r.left+40,innerWidth-W-12))+'px'; w.style.top=Math.max(12,Math.min(r.top-40,innerHeight-H-12))+'px'; }
@@ -3280,6 +3286,11 @@ function wgOpen(id,from){
  hd.onpointerdown=e=>{ if(small||e.button>0||e.target.closest('.wg-x')) return; drag=true; hd.setPointerCapture(e.pointerId); sx=e.clientX; sy=e.clientY; ox=w.offsetLeft; oy=w.offsetTop; w.classList.add('drag'); };
  hd.onpointermove=e=>{ if(!drag) return; w.style.left=Math.max(4,Math.min(ox+e.clientX-sx,innerWidth-w.offsetWidth-4))+'px'; w.style.top=Math.max(4,Math.min(oy+e.clientY-sy,innerHeight-60))+'px'; };
  hd.onpointerup=hd.onpointercancel=()=>{ drag=false; w.classList.remove('drag'); };
+ /* 크기 바꾸기: 오른쪽 아래 모서리를 끌기 */
+ const rs=w.querySelector('.wg-rs'); let rz=null;
+ rs.onpointerdown=e=>{ if(small||e.button>0) return; e.preventDefault(); rs.setPointerCapture(e.pointerId); rz={x:e.clientX,y:e.clientY,w:w.offsetWidth,h:w.offsetHeight}; w.classList.add('drag'); };
+ rs.onpointermove=e=>{ if(!rz) return; w.style.width=Math.max(320,Math.min(rz.w+e.clientX-rz.x,innerWidth-w.offsetLeft-8))+'px'; w.style.height=Math.max(240,Math.min(rz.h+e.clientY-rz.y,innerHeight-w.offsetTop-8))+'px'; w.style.maxHeight='none'; };
+ rs.onpointerup=rs.onpointercancel=()=>{ rz=null; w.classList.remove('drag'); };
  $('#wgT',w).focus({preventScroll:true});
 }
 document.addEventListener('keydown',e=>{ const w=$('#wgWin'); if(e.key==='Escape'&&w&&w._close&&!document.querySelector('.lg-mw,.dlg-mw')){ w._close(); } });
