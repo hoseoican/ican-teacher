@@ -2995,6 +2995,23 @@ details.q.fb{width:min(880px,100%)}
 .ld-sec:not(.alt)+.ld-sec:not(.alt),.ld-sec.alt+.ld-sec.alt{padding-top:8px}
 @media (min-width:1000px){.ld-pg{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .slides{overflow-y:hidden;overscroll-behavior-y:auto}
+/* 소메뉴 접기 단추 */
+.sd-fold{display:none}
+@media (min-width:901px){
+ .jn-nav.dock{transition:width .28s cubic-bezier(.23,1,.32,1),padding .28s cubic-bezier(.23,1,.32,1)}
+ .jn-nav.dock .sd-fold{position:absolute;top:12px;right:10px;display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:10px;background:var(--card2);color:var(--mute);cursor:pointer;transition:background .15s ease,color .15s ease,transform .12s ease}
+ .jn-nav.dock .sd-fold svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .28s cubic-bezier(.23,1,.32,1)}
+ .jn-nav.dock .sd-fold:hover{background:var(--rose);color:var(--em)}
+ .jn-nav.dock .sd-fold:active{transform:scale(.94)}
+ .jn-nav.dock .sd-fold:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 45%,transparent);outline-offset:2px}
+ .jn-nav.dock>h2{padding-right:36px}
+ .jn-nav.dock.fold{width:52px;padding:10px;overflow:hidden}
+ .jn-nav.dock.fold>h2,.jn-nav.dock.fold>ol{opacity:0;visibility:hidden;height:0;margin:0;overflow:hidden}
+ .jn-nav.dock.fold .sd-fold{position:static;width:32px;height:32px;background:var(--rose);color:var(--em)}
+ .jn-nav.dock.fold .sd-fold svg{transform:rotate(180deg)}
+ .jn-nav.dock.fold::before{top:19px}
+}
+@media (min-width:901px){#ldMain .ld-w{transition:padding-left .28s cubic-bezier(.23,1,.32,1)}}
 
 .lg-mw{z-index:500}.toast{z-index:700}.ap-agree.bad{box-shadow:inset 0 0 0 1.5px var(--pri);border-radius:14px}
 </style>
@@ -3306,14 +3323,15 @@ async function loadContent(){
    시트 「사업」 탭 한 줄 = 사업 하나 (key · name 짧은 이름 · full 정식 명칭 · desc 소개 · color · order · on 보이기).
    사업을 더하려면 시트에 줄을 더하면 됩니다. 미리보기(서버 없음)에서는 「사업 관리」 창에서 고친 값을 이 브라우저에만 저장합니다. */
 const BIZ_DEMO=[
- {key:'anchor',name:'앵커늘봄',full:'충청남도 지역성장 인재양성체계(앵커) 늘봄학교 고도화',desc:'충청남도 늘봄학교에 대학이 개발한 프로그램과 강사를 지원해요.',color:'#E9792A',order:1,on:true,org:'충청남도청 RISE센터 지원 · 호서대학교 주관',target:'초등학생 (늘봄학교)'},
+ {key:'anchor',name:'앵커늘봄',full:'ANCHOR 늘봄학교 고도화',desc:'충청남도 늘봄학교에 대학이 개발한 프로그램과 강사를 지원해요.',color:'#E9792A',order:1,on:true,org:'충청남도청 RISE센터 지원 · 호서대학교 주관',target:'초등학생 (늘봄학교)'},
  {key:'vac',name:'방학집중형',full:'2027 초등학교 방과후 프로그램 공급사업 (방학집중형)',desc:'여름·겨울방학에 학교와 지역 센터에서 집중 운영하는 프로그램이에요.',color:'#2C7BD0',order:2,on:true,period:'여름방학 · 겨울방학',target:'초등학생',type:'학교방문형 · 마을학교형 · 진로탐구형 · 거점센터형'},
  {key:'rural',name:'소외지역형',full:'2027 초등학교 방과후 프로그램 공급사업 (소외지역형)',desc:'교육 여건이 어려운 지역 학교에서 학기 중에 운영하는 프로그램이에요.',color:'#C8303D',order:3,on:true,period:'학기 중 (1학기 · 2학기)',target:'초등학생'},
  {key:'sprout',name:'디지털새싹',full:'디지털새싹 SW·AI 교육',desc:'학생들이 SW·AI를 직접 체험하는 디지털 교육 프로그램이에요.',color:'#2E9E5B',order:4,on:true,cls:false,ap:false}
 ];
 const bcol=c=>/^#[0-9a-f]{3,8}$/i.test(String(c||''))?c:'#8A7A7C';
 const BIZ={
- raw(){ if(CONFIG.API_URL) return D.biz||[]; /* 서버 연결 뒤에는 시트 값만(비어 있으면 빈 채로) */ const s=store.get('ican-biz'); return (D.biz&&D.biz.length)?D.biz:(Array.isArray(s)&&s.length?s:BIZ_DEMO); },
+ raw(){ if(CONFIG.API_URL) return D.biz||[]; /* 서버 연결 뒤에는 시트 값만(비어 있으면 빈 채로) */ const s=store.get('ican-biz'); if(Array.isArray(s)) s.forEach(b=>{ if(b.key==='anchor'&&/인재양성체계/.test(b.full||'')) b.full='ANCHOR 늘봄학교 고도화'; }); /* 12-18 정식 명칭 바뀜 */
+  return (D.biz&&D.biz.length)?D.biz:(Array.isArray(s)&&s.length?s:BIZ_DEMO); },
  all(){ return this.raw().map((b,i)=>({...b,key:String(b.key||'b'+(i+1)).trim(),name:String(b.name||'').trim()||'이름 없는 사업',full:String(b.full||''),desc:String(b.desc||''),color:bcol(b.color),order:+b.order||i+1,on:!(b.on===false||/^(N|FALSE|0|숨김)$/i.test(String(b.on))),cls:!(b.cls===false||/^(N|FALSE|0|아니오|안 받음)$/i.test(String(b.cls))),ap:!(b.ap===false||/^(N|FALSE|0|아니오|안 받음)$/i.test(String(b.ap)))})).sort((a,b)=>a.order-b.order); },
  list(){ return this.all().filter(b=>b.on); },
  clsList(){ return this.list().filter(b=>b.cls); },
@@ -5638,13 +5656,19 @@ function jnDock(w){ if(w._jnOff){ w._jnOff(); w._jnOff=null; } w.querySelectorAl
  const nv=$('.jn-nav',w)||sideBiz(w); w.classList.toggle('has-sd',!!nv&&nv.classList.contains('sd-biz')); if(!nv) return;
  const mq=matchMedia('(min-width:901px)'), rm=matchMedia('(prefers-reduced-motion:reduce)').matches, pads=()=>[...w.querySelectorAll('#ldMain .ld-w')];
  let off=0, vel=0, raf=0, last=w.scrollTop;
- const place=()=>{ pads().forEach(x=>x.style.paddingLeft=''); if(!mq.matches){ nv.classList.remove('dock'); nv.style.cssText=''; return; }
+ const place=()=>{ pads().forEach(x=>x.style.paddingLeft=''); if(!mq.matches){ nv.classList.remove('dock','fold'); nv.style.cssText=''; return; }
   const rail=$('.ld-nav',w), cur=rail&&$('.cur',rail); if(!rail) return; const rr=rail.getBoundingClientRect(), cr=(cur||rail).getBoundingClientRect();
   nv.classList.add('dock'); const h=nv.offsetHeight, top=Math.max(16,Math.min(innerHeight-h-16,cr.top-14));
   nv.style.left=Math.round(rr.right+10)+'px'; nv.style.top=Math.round(top)+'px';
-  const edge=rr.right+10+nv.offsetWidth+28; pads().forEach(x=>{ const need=edge-x.getBoundingClientRect().left; if(need>0) x.style.paddingLeft=Math.round(need)+'px'; }); };
+  const edge=rr.right+10+(nv.classList.contains('fold')?52:232)+28; pads().forEach(x=>{ const need=edge-x.getBoundingClientRect().left; if(need>0) x.style.paddingLeft=Math.round(need)+'px'; }); };
  const tick=()=>{ vel+=(-off)*0.09; vel*=0.74; off+=vel; if(Math.abs(off)<0.3&&Math.abs(vel)<0.3){ off=0; vel=0; raf=0; } nv.style.transform=off?`translateY(${off.toFixed(1)}px)`:''; if(raf) raf=requestAnimationFrame(tick); };
  const onScroll=()=>{ const y=w.scrollTop, d=y-last; last=y; if(rm||!mq.matches) return; off=Math.max(-36,Math.min(36,off+d*0.35)); if(!raf) raf=requestAnimationFrame(tick); };
+ /* 접기 단추: 소메뉴를 대메뉴 쪽으로 집어넣고(작은 단추만 남김) 다시 꺼냄. 이 기기에 기억 */
+ let fb=$('.sd-fold',nv); if(!fb){ fb=document.createElement('button'); fb.type='button'; fb.className='sd-fold'; fb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>'; nv.prepend(fb); }
+ const setFold=(f,anim)=>{ nv.classList.toggle('fold',f); fb.setAttribute('aria-expanded',String(!f)); fb.setAttribute('aria-label',f?'소메뉴 펼치기':'소메뉴 접기'); fb.title=f?'소메뉴 펼치기':'소메뉴 접기';
+  nv.querySelectorAll('a,h2').forEach(x=>{ if(f) x.setAttribute('tabindex','-1'); else x.removeAttribute('tabindex'); }); if(anim) requestAnimationFrame(place); };
+ setFold(mq.matches&&store.get('ican-sd-fold')===1,false);
+ fb.onclick=()=>{ const f=!nv.classList.contains('fold'); store.set('ican-sd-fold',f?1:0); setFold(f,true); };
  place(); w.addEventListener('scroll',onScroll,{passive:true}); addEventListener('resize',place); mq.addEventListener('change',place);
  w._jnOff=()=>{ w.removeEventListener('scroll',onScroll); removeEventListener('resize',place); mq.removeEventListener('change',place); cancelAnimationFrame(raf); };
 }
