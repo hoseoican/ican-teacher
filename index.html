@@ -3012,6 +3012,11 @@ details.q.fb{width:min(880px,100%)}
  .jn-nav.dock.fold::before{top:19px}
 }
 @media (min-width:901px){#ldMain .ld-w{transition:padding-left .28s cubic-bezier(.23,1,.32,1)}}
+/* 긴 사업 이름: 접힌 패널 · 로그인 카드에서 줄바꿈 */
+.ld-ap:not(.on) .ld-aph b{white-space:normal;word-break:keep-all;overflow:visible;text-overflow:clip}
+.ld-ap:not(.on) .ld-aph small{top:calc(var(--nl,1) * 24px + 4px)}
+.lgx-cb b{word-break:keep-all}
+.ld{word-break:keep-all;overflow-wrap:break-word}
 
 .lg-mw{z-index:500}.toast{z-index:700}.ap-agree.bad{box-shadow:inset 0 0 0 1.5px var(--pri);border-radius:14px}
 </style>
@@ -3323,16 +3328,16 @@ async function loadContent(){
    시트 「사업」 탭 한 줄 = 사업 하나 (key · name 짧은 이름 · full 정식 명칭 · desc 소개 · color · order · on 보이기).
    사업을 더하려면 시트에 줄을 더하면 됩니다. 미리보기(서버 없음)에서는 「사업 관리」 창에서 고친 값을 이 브라우저에만 저장합니다. */
 const BIZ_DEMO=[
- {key:'anchor',name:'앵커늘봄',full:'ANCHOR 늘봄학교 고도화',desc:'충청남도 늘봄학교에 대학이 개발한 프로그램과 강사를 지원해요.',color:'#E9792A',order:1,on:true,org:'충청남도청 RISE센터 지원 · 호서대학교 주관',target:'초등학생 (늘봄학교)'},
+ {key:'anchor',name:'ANCHOR 늘봄학교 고도화',full:'ANCHOR 늘봄학교 고도화',desc:'충청남도 늘봄학교에 대학이 개발한 프로그램과 강사를 지원해요.',color:'#E9792A',order:1,on:true,org:'충청남도청 RISE센터 지원 · 호서대학교 주관',target:'초등학생 (늘봄학교)'},
  {key:'vac',name:'방학집중형',full:'2027 초등학교 방과후 프로그램 공급사업 (방학집중형)',desc:'여름·겨울방학에 학교와 지역 센터에서 집중 운영하는 프로그램이에요.',color:'#2C7BD0',order:2,on:true,period:'여름방학 · 겨울방학',target:'초등학생',type:'학교방문형 · 마을학교형 · 진로탐구형 · 거점센터형'},
  {key:'rural',name:'소외지역형',full:'2027 초등학교 방과후 프로그램 공급사업 (소외지역형)',desc:'교육 여건이 어려운 지역 학교에서 학기 중에 운영하는 프로그램이에요.',color:'#C8303D',order:3,on:true,period:'학기 중 (1학기 · 2학기)',target:'초등학생'},
  {key:'sprout',name:'디지털새싹',full:'디지털새싹 SW·AI 교육',desc:'학생들이 SW·AI를 직접 체험하는 디지털 교육 프로그램이에요.',color:'#2E9E5B',order:4,on:true,cls:false,ap:false}
 ];
 const bcol=c=>/^#[0-9a-f]{3,8}$/i.test(String(c||''))?c:'#8A7A7C';
 const BIZ={
- raw(){ if(CONFIG.API_URL) return D.biz||[]; /* 서버 연결 뒤에는 시트 값만(비어 있으면 빈 채로) */ const s=store.get('ican-biz'); if(Array.isArray(s)) s.forEach(b=>{ if(b.key==='anchor'&&/인재양성체계/.test(b.full||'')) b.full='ANCHOR 늘봄학교 고도화'; }); /* 12-18 정식 명칭 바뀜 */
+ raw(){ if(CONFIG.API_URL) return D.biz||[]; /* 서버 연결 뒤에는 시트 값만(비어 있으면 빈 채로) */ const s=store.get('ican-biz'); if(Array.isArray(s)) s.forEach(b=>{ if(b.key==='anchor'){ if(/인재양성체계/.test(b.full||'')) b.full='ANCHOR 늘봄학교 고도화'; if(b.name==='앵커늘봄') b.name='ANCHOR 늘봄학교 고도화'; } }); /* 12-18 정식 명칭 바뀜 */
   return (D.biz&&D.biz.length)?D.biz:(Array.isArray(s)&&s.length?s:BIZ_DEMO); },
- all(){ return this.raw().map((b,i)=>({...b,key:String(b.key||'b'+(i+1)).trim(),name:String(b.name||'').trim()||'이름 없는 사업',full:String(b.full||''),desc:String(b.desc||''),color:bcol(b.color),order:+b.order||i+1,on:!(b.on===false||/^(N|FALSE|0|숨김)$/i.test(String(b.on))),cls:!(b.cls===false||/^(N|FALSE|0|아니오|안 받음)$/i.test(String(b.cls))),ap:!(b.ap===false||/^(N|FALSE|0|아니오|안 받음)$/i.test(String(b.ap)))})).sort((a,b)=>a.order-b.order); },
+ all(){ return this.raw().map((b,i)=>({...b,key:String(b.key||'b'+(i+1)).trim(),name:String(b.name||'').trim()||'이름 없는 사업',full:(String(b.full||'').trim()===String(b.name||'').trim()?'':String(b.full||'')) /* 정식 명칭이 이름과 같으면 두 번 보이지 않게 */,desc:String(b.desc||''),color:bcol(b.color),order:+b.order||i+1,on:!(b.on===false||/^(N|FALSE|0|숨김)$/i.test(String(b.on))),cls:!(b.cls===false||/^(N|FALSE|0|아니오|안 받음)$/i.test(String(b.cls))),ap:!(b.ap===false||/^(N|FALSE|0|아니오|안 받음)$/i.test(String(b.ap)))})).sort((a,b)=>a.order-b.order); },
  list(){ return this.all().filter(b=>b.on); },
  clsList(){ return this.list().filter(b=>b.cls); },
  apList(){ return this.list().filter(b=>b.ap); },
@@ -5417,7 +5422,7 @@ function landing(force,page='home',key=''){
    <footer class="ld-foot"><div class="ld-w"><p><b>호서대학교 AI·SW교육센터</b></p><div class="lgs"><img src="assets/foot/hoseo.png" alt="호서대학교" height="28"><img src="assets/foot/aisw.png" alt="AI·SW교육센터" height="28"></div></div></footer>`;
   if(LD.page==='faq'&&w._fq!==1){ QNA.tab='faq'; w._fq=1; } else if(LD.page!=='faq') w._fq=0;
   if(LD.page==='classes'&&!AUTH.u&&!store.get('ican-myapp')&&w._cl!==1){ CL.field='전체 분야'; w._cl=1; }
-  w.dataset.page=LD.page; clearTimeout(heroTimer); if(LD.page==='home'){ paintProg(false); initHero(); clearTimeout(qTimer); initQuick(); } bind(); const vw=$('#ldView',w), vf=JV[LD.page]||VIEWS[LD.page]; if(vw&&vf) vf(vw); jnDock(w);
+  w.dataset.page=LD.page; clearTimeout(heroTimer); if(LD.page==='home'){ paintProg(false); initHero(); clearTimeout(qTimer); initQuick(); apNameFit(w); } bind(); const vw=$('#ldView',w), vf=JV[LD.page]||VIEWS[LD.page]; if(vw&&vf) vf(vw); jnDock(w);
   document.title=LD.page==='about'?`사업 소개${BIZ.get(LD.ab)?' · '+BIZ.get(LD.ab).name:''} | 강사 지원센터`:LD.page==='programs'?'프로그램 | 강사 지원센터':LD.page==='faq'?'자주 묻는 질문 | 강사 지원센터':LD.page==='classes'?'수업 신청 | 강사 지원센터':LD.page==='mypage'?'마이페이지 | 강사 지원센터':JOIN_IDS.includes(LD.page)?`${(JOIN.find(j=>j[0]===LD.page)||[])[1]} | 강사 신청 | 강사 지원센터`:'강사 지원센터 · 호서대학교 AI·SW교육센터';
  };
  const paintProg=(anim)=>{
@@ -5518,6 +5523,12 @@ function landing(force,page='home',key=''){
 }
 /* 관리자 미리보기로 들어감: 저장소가 막힌 곳(Claude 미리보기 창 등)에서도 되게 메모리 값도 함께 봄 */
 let ADM_IN=false; const admIn=()=>{ if(!ADMIN.on) return false; if(ADM_IN) return true; try{ return !!sessionStorage.getItem('ican-adm-in'); }catch(e){ return false; } };
+
+/* 함께하는 사업 패널: 긴 사업 이름(예: ANCHOR 늘봄학교 고도화)은 접힌 패널에서 줄을 바꿔 다 보이게 하고,
+   그 아래 「프로그램 N개」를 줄 수만큼 내림 */
+function apNameFit(w){ if(typeof ResizeObserver==='undefined') return;
+ const ro=new ResizeObserver(es=>es.forEach(e=>{ const b=e.target, a=b.parentElement, lh=parseFloat(getComputedStyle(b).lineHeight)||44; a.style.setProperty('--nl',Math.max(1,Math.round(b.offsetHeight/lh))); }));
+ w.querySelectorAll('.ld-aph b').forEach(b=>ro.observe(b)); }
 
 /* ───────────────── 사업 소개 페이지 (#about-사업키) ─────────────────
    사업 한 줄(BIZ)의 자세한 칸: about 소개 글 · period 운영 기간 · target 대상 · area 운영 지역 · type 운영 형태 · org 주관·지원 · contact 문의 · feats [{t,d}] 운영 특징.
@@ -5648,7 +5659,7 @@ function joinMain(id){ const cur=JOIN.find(j=>j[0]===id)||JOIN[0], gk=jgOf(cur[0
 function sideBiz(w){ const pg=w.dataset.page; if(pg!=='about'&&pg!=='programs') return null; const m=$('#ldMain',w); if(!m) return null;
  const ac=$('.ab-tl [aria-current]',w), cur=pg==='about'?(ac?ac.getAttribute('href').replace('#about-',''):BIZ.first()):PG.biz, B=BIZ.list();
  const nv=document.createElement('nav'); nv.className='jn-nav sd-biz'; nv.setAttribute('aria-label',pg==='about'?'사업 소개 메뉴':'프로그램 메뉴');
- nv.innerHTML=`<h2>${pg==='about'?'사업 소개':'프로그램'}</h2><ol>${B.map((b,i)=>`<li><a href="${pg==='about'?'#about-'+esc(b.key):'#programs'}" data-sbz="${esc(b.key)}" style="--bc:${b.color}" ${b.key===cur?'aria-current="page"':''}><i>${i+1}</i><span><b>${esc(b.name)}</b><small>${pg==='about'?esc(b.full||'사업 소개'):`프로그램 ${progs(b.key).length}개`}</small></span></a></li>`).join('')}</ol>`;
+ nv.innerHTML=`<h2>${pg==='about'?'사업 소개':'프로그램'}</h2><ol>${B.map((b,i)=>`<li><a href="${pg==='about'?'#about-'+esc(b.key):'#programs'}" data-sbz="${esc(b.key)}" style="--bc:${b.color}" ${b.key===cur?'aria-current="page"':''}><i>${i+1}</i><span><b>${esc(b.name)}</b><small>${pg==='about'?esc(b.full||b.desc||'사업 소개'):`프로그램 ${progs(b.key).length}개`}</small></span></a></li>`).join('')}</ol>`;
  if(pg==='programs') nv.onclick=e=>{ const a=e.target.closest('[data-sbz]'); if(!a) return; e.preventDefault(); const t=$(`#pgBz [data-biz="${a.dataset.sbz}"]`,w); if(t) t.click();
   nv.querySelectorAll('[data-sbz]').forEach(x=>x===a?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current')); };
  m.appendChild(nv); return nv; }
